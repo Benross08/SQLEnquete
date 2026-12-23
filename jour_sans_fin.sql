@@ -120,7 +120,8 @@ CREATE TABLE achat (
   FOREIGN KEY (salle_id) REFERENCES salle(id)
 );
 
--- Les salles serveur, et la porte d'entrée à partir de 16:50.
+-- Les salles serveur, et la sortie de l'école en fin de journée.
+-- Après 18:00, la porte de l'école s'ouvre sans badge : rien n'est noté.
 CREATE TABLE badge (
   numero_mardi INT NOT NULL,
   heure        TIME NOT NULL,
@@ -340,15 +341,22 @@ INSERT INTO journee (numero_mardi, heure, personne_id, salle_id, action) VALUES
 (1, '10:15', 8, 17, 'Donne un pitch'),
 (1, '10:30', 9, 5, 'Refait la théorie du prochain cours'),
 (1, '11:00', 2, 19, 'Termine le patch et badge pour sortir'),
-(1, '11:05', 7, 10, 'Ouvre sa session pour afficher les horaires et oublie de la fermer'),
+(1, '11:05', 7, 10, 'Ouvre sa session pour afficher les horaires'),
 (1, '11:15', 1, 10, 'Donne un cours de HTML'),
 (1, '12:00', 3, 22, 'Achète son repas'),
 (1, '12:10', 5, 18, 'Badge pour sortir manger'),
+(1, '12:15', 8, 10, 'Répète son prochain pitch'),
+(1, '12:50', 3, 10, 'Teste une nouvelle IA'),
 (1, '13:00', 5, 18, 'Badge pour entrer de nouveau'),
 (1, '13:30', 9, 5, 'Donne son cours sur les VLAN'),
 (1, '14:30', 4, 16, 'Enregistre les notes des tests'),
 (1, '15:30', 7, 7, 'Enregistre les horaires du T3'),
+(1, '16:10', 6, 23, 'Badge pour sortir de l''école'),
+(1, '16:15', 4, 10, 'Prépare le prochain test'),
+(1, '16:20', 9, 23, 'Badge pour sortir de l''école'),
 (1, '16:45', 5, 18, 'Badge pour sortir, en dernier'),
+(1, '16:50', 5, 23, 'Badge pour sortir de l''école'),
+(1, '16:55', 2, 23, 'Badge pour sortir de l''école'),
 (1, '17:00', 7, 23, 'Badge pour sortir de l''école');
 
 INSERT INTO cours (numero_mardi, heure_debut, heure_fin, personne_id, salle_id, sujet) VALUES
@@ -369,7 +377,11 @@ INSERT INTO badge (numero_mardi, heure, personne_id, salle_id, sens) VALUES
 (1, '11:00', 2, 19, 'sortie'),
 (1, '12:10', 5, 18, 'sortie'),
 (1, '13:00', 5, 18, 'entrée'),
+(1, '16:10', 6, 23, 'sortie'),
+(1, '16:20', 9, 23, 'sortie'),
 (1, '16:45', 5, 18, 'sortie'),
+(1, '16:50', 5, 23, 'sortie'),
+(1, '16:55', 2, 23, 'sortie'),
 (1, '17:00', 7, 23, 'sortie');
 
 INSERT INTO journal_serveur (numero_mardi, heure, compte_id, poste_id, action) VALUES
@@ -444,7 +456,10 @@ WHERE r.numero_mardi = 1 AND m.numero > 1;
 --
 --  Un bloc par mardi, à déplacer ou à modifier librement. Quand un
 --  moment change, on retire la ligne normale, puis on ajoute la nouvelle.
---  Les 18 autres mardis sont identiques au mardi 1.
+--  Les 15 autres mardis sont identiques au mardi 1.
+--
+--  Balisier, Sprintz, Neuronaz et Jointet restent après 18:00 : leur
+--  départ n'est pas noté. Les blocs [ALIBI] innocentent les trois autres.
 --
 --  Les blocs [PLAN] de Balisier marchent avec la partie 6 : si l'un
 --  d'eux change de mardi, il faut aussi changer la partie 6.
@@ -466,6 +481,11 @@ INSERT INTO achat (numero_mardi, heure, acheteur_id, beneficiaire_id, salle_id, 
 (6, '10:00', 6, 6, 20, 'Café', 1.50);
 INSERT INTO journee (numero_mardi, heure, personne_id, salle_id, action) VALUES
 (6, '10:00', 6, 20, 'Prend un café à la pause');
+
+-- ---------- Mardi 8 [ALIBI] ----------
+-- Sprintz part tôt, et pourtant la sauvegarde est restaurée ce soir-là.
+INSERT INTO badge (numero_mardi, heure, personne_id, salle_id, sens) VALUES
+(8, '16:30', 8, 23, 'sortie');
 
 -- ---------- Mardi 9 [PLAN] ----------
 -- Balisier assiste au cours d'IA de Neuronaz.
@@ -523,6 +543,11 @@ INSERT INTO journal_serveur (numero_mardi, heure, compte_id, poste_id, action) V
 INSERT INTO presence (numero_mardi, heure, personne_id, salle_id, evenement) VALUES
 (19, '10:15', 1, 17, 'Pitch');
 
+-- ---------- Mardi 20 [ALIBI] ----------
+-- Neuronaz part tôt, et pourtant la sauvegarde est restaurée ce soir-là.
+INSERT INTO badge (numero_mardi, heure, personne_id, salle_id, sens) VALUES
+(20, '16:40', 3, 23, 'sortie');
+
 -- ---------- Mardi 21 [FAUSSE PISTE] ----------
 -- Le lecteur de A14 est en panne, Verrouz va en A24.
 INSERT INTO incident (numero_mardi, heure, salle_id, description) VALUES
@@ -557,6 +582,11 @@ INSERT INTO journee (numero_mardi, heure, personne_id, salle_id, action) VALUES
 INSERT INTO pret (numero_mardi, heure, personne_id, objet) VALUES
 (25, '12:30', 1, 'Livre « Le CSS sans pleurer »');
 
+-- ---------- Mardi 27 [ALIBI] ----------
+-- Jointet part tôt, et pourtant la sauvegarde est restaurée ce soir-là.
+INSERT INTO badge (numero_mardi, heure, personne_id, salle_id, sens) VALUES
+(27, '17:10', 4, 23, 'sortie');
+
 -- ---------- Mardi 28 [FAUSSE PISTE] ----------
 -- Le projecteur de A12 est en panne, Vlanier va en A13.
 INSERT INTO incident (numero_mardi, heure, salle_id, description) VALUES
@@ -588,8 +618,11 @@ INSERT INTO achat (numero_mardi, heure, acheteur_id, beneficiaire_id, salle_id, 
 (35, '07:50', 1, 8, 20, 'Thé', 1.50);
 
 -- ---------- Mardi 36 [PLAN] ----------
--- La div est centrée : Balisier ne restaure pas la sauvegarde.
+-- La div est centrée : Balisier rentre chez lui et ne restaure pas
+-- la sauvegarde.
 DELETE FROM journal_serveur WHERE numero_mardi = 36 AND heure = '23:59' AND poste_id = 4;
+INSERT INTO badge (numero_mardi, heure, personne_id, salle_id, sens) VALUES
+(36, '17:30', 1, 23, 'sortie');
 
 -- =====================================================================
 --  PARTIE 6 : LA PAGE WEB QUI SURVIT À LA BOUCLE (la solution aussi !)
@@ -633,31 +666,40 @@ INSERT INTO version (id, numero_mardi, fichier, support, morceau) VALUES
 (35, 35, 'index.html', 'Clé USB n° 7', NULL),
 (36, 36, 'index.html', 'Clé USB n° 7', NULL);
 
--- Chaque erreur reste dans la page jusqu'au mardi où elle est corrigée.
+-- Chaque erreur reste dans la page entre deux mardis.
 -- Il reste donc 12 erreurs, puis 10, 8, 6, 3, 1 et 0.
+-- Dès le mardi 30, Balisier a tous les morceaux, mais il les mélange :
+-- il lui faut six essais ratés avant de trouver le mardi 36.
 CREATE TEMPORARY TABLE modele_erreur (
   ligne       INT NOT NULL,
   description VARCHAR(80) NOT NULL,
-  corrigee_le INT NOT NULL              -- numéro du mardi
+  apparue_le  INT NOT NULL,             -- premier mardi avec l'erreur
+  corrigee_le INT NOT NULL              -- premier mardi sans l'erreur
 );
 
-INSERT INTO modele_erreur (ligne, description, corrigee_le) VALUES
-(3,  'La balise title est vide', 9),
-(5,  'Le jeu de caractères manque, les accents sont illisibles', 9),
-(9,  'La balise h1 n''est pas fermée', 14),
-(12, 'L''image n''a pas de texte alternatif', 14),
-(14, 'Le lien ne mène nulle part', 19),
-(17, 'Un point-virgule manque dans le CSS', 19),
-(20, 'La liste n''est pas fermée', 25),
-(23, 'Le texte est blanc sur fond blanc', 25),
-(26, 'Le bouton n''a pas de texte', 25),
-(31, 'Deux éléments ont le même id', 30),
-(34, 'Le tableau n''a pas d''en-tête', 30),
-(42, 'La div n''est pas centrée', 36);
+INSERT INTO modele_erreur (ligne, description, apparue_le, corrigee_le) VALUES
+(3,  'La balise title est vide', 1, 9),
+(5,  'Le jeu de caractères manque, les accents sont illisibles', 1, 9),
+(9,  'La balise h1 n''est pas fermée', 1, 14),
+(12, 'L''image n''a pas de texte alternatif', 1, 14),
+(14, 'Le lien ne mène nulle part', 1, 19),
+(17, 'Un point-virgule manque dans le CSS', 1, 19),
+(20, 'La liste n''est pas fermée', 1, 25),
+(23, 'Le texte est blanc sur fond blanc', 1, 25),
+(26, 'Le bouton n''a pas de texte', 1, 25),
+(31, 'Deux éléments ont le même id', 1, 30),
+(34, 'Le tableau n''a pas d''en-tête', 1, 30),
+(42, 'La div n''est pas centrée', 1, 30),
+(42, 'La div n''est pas centrée. Essai 1 raté : width: block;', 30, 31),
+(42, 'La div n''est pas centrée. Essai 2 raté : display: 50%;', 31, 32),
+(42, 'La div n''est pas centrée. Essai 3 raté : margin: block;', 32, 33),
+(42, 'La div n''est pas centrée. Essai 4 raté : width: 0 auto;', 33, 34),
+(42, 'La div n''est pas centrée. Essai 5 raté : display: 0 auto;', 34, 35),
+(42, 'La div n''est pas centrée. Essai 6 raté : margin: 50%;', 35, 36);
 
 INSERT INTO erreur (version_id, ligne, description)
 SELECT v.id, me.ligne, me.description
 FROM version v
-JOIN modele_erreur me ON v.numero_mardi < me.corrigee_le;
+JOIN modele_erreur me ON v.numero_mardi >= me.apparue_le AND v.numero_mardi < me.corrigee_le;
 
 DROP TEMPORARY TABLE modele_erreur;
