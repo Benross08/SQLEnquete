@@ -2,23 +2,15 @@
 --  LE JOUR SANS FIN : enquête SQL à l'ETML
 --  MySQL 8
 --
---  ATTENTION : ce script contient la solution (partie 4).
---  Il supprime puis recrée la base `jour_sans_fin`.
---  Le relancer remet donc l'enquête à zéro.
+--  ATTENTION : la partie 3 contient la solution.
+--  Ce script supprime puis recrée la base `jour_sans_fin`.
 --
 --  Partie 1 : les tables
---  Partie 2 : la journée type (mardi n° 1)
---  Partie 3 : la copie de cette journée pour les mardis 2 à 6
---  Partie 4 : les différences entre les mardis
---  Partie 5 : la vue `demain`, qui dit si la boucle est cassée
+--  Partie 2 : les personnes, les salles, les comptes et les postes
+--  Partie 3 : les six mardis
 -- =====================================================================
 
 SET NAMES utf8mb4;
-
--- Workbench bloque certains UPDATE et DELETE : on lève ce blocage
--- pendant le script, puis on le remet à la fin.
-SET @ancien_mode = @@SESSION.sql_safe_updates;
-SET SESSION sql_safe_updates = 0;
 
 DROP DATABASE IF EXISTS jour_sans_fin;
 CREATE DATABASE jour_sans_fin CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
@@ -26,66 +18,108 @@ USE jour_sans_fin;
 
 -- =====================================================================
 --  PARTIE 1 : LES TABLES
+--  Une colonne en ..._id contient le numéro d'une ligne d'une autre
+--  table. C'est elle qu'on utilise dans les jointures.
 -- =====================================================================
 
 CREATE TABLE mardi (
   numero    INT PRIMARY KEY,
   jour      VARCHAR(10) NOT NULL,
-  date_jour DATE NOT NULL,
-  meteo     VARCHAR(50) NOT NULL,
-  menu      VARCHAR(50) NOT NULL
+  date_jour DATE NOT NULL
 );
 
 CREATE TABLE personne (
   id     INT PRIMARY KEY,
   prenom VARCHAR(30) NOT NULL,
   nom    VARCHAR(30) NOT NULL,
-  role   VARCHAR(20) NOT NULL,
-  classe VARCHAR(10) NULL            -- NULL pour le personnel
+  role   VARCHAR(30) NOT NULL
 );
 
-CREATE TABLE lieu (
-  id  INT PRIMARY KEY,
-  nom VARCHAR(40) NOT NULL
+CREATE TABLE salle (
+  id   INT PRIMARY KEY,
+  nom  VARCHAR(20) NOT NULL,
+  type VARCHAR(20) NOT NULL
+);
+
+-- Les comptes informatiques. Le compte automatique n'a pas de personne.
+CREATE TABLE compte (
+  id          INT PRIMARY KEY,
+  nom         VARCHAR(20) NOT NULL,
+  personne_id INT NULL,
+  FOREIGN KEY (personne_id) REFERENCES personne(id)
+);
+
+-- Les ordinateurs de l'école.
+CREATE TABLE poste (
+  id       INT PRIMARY KEY,
+  nom      VARCHAR(20) NOT NULL,
+  salle_id INT NOT NULL,
+  FOREIGN KEY (salle_id) REFERENCES salle(id)
+);
+
+-- Qui fait quoi, où et à quelle heure.
+CREATE TABLE journee (
+  id           INT AUTO_INCREMENT PRIMARY KEY,
+  numero_mardi INT NOT NULL,
+  heure        TIME NOT NULL,
+  personne_id  INT NOT NULL,
+  salle_id     INT NOT NULL,
+  action       VARCHAR(100) NOT NULL,
+  FOREIGN KEY (numero_mardi) REFERENCES mardi(numero),
+  FOREIGN KEY (personne_id) REFERENCES personne(id),
+  FOREIGN KEY (salle_id) REFERENCES salle(id)
 );
 
 CREATE TABLE cours (
   id           INT AUTO_INCREMENT PRIMARY KEY,
   numero_mardi INT NOT NULL,
   heure_debut  TIME NOT NULL,
-  heure_fin    TIME NOT NULL,
-  classe       VARCHAR(10) NOT NULL,
-  branche      VARCHAR(40) NOT NULL,
-  prof_id      INT NOT NULL,
-  lieu_id      INT NOT NULL,
-  FOREIGN KEY (numero_mardi) REFERENCES mardi(numero),
-  FOREIGN KEY (prof_id) REFERENCES personne(id),
-  FOREIGN KEY (lieu_id) REFERENCES lieu(id)
-);
-
--- Chaque ligne = un badge présenté à une porte.
--- Le sens 'sortie' n'existe qu'à l'entrée principale.
-CREATE TABLE passage (
-  id           INT AUTO_INCREMENT PRIMARY KEY,
-  numero_mardi INT NOT NULL,
-  heure        TIME NOT NULL,
-  personne_id  INT NOT NULL,         -- propriétaire du badge
-  lieu_id      INT NOT NULL,
-  sens         VARCHAR(10) NOT NULL, -- 'entrée' ou 'sortie'
+  heure_fin    TIME NOT NULL,          -- heure de fin réelle
+  personne_id  INT NOT NULL,
+  salle_id     INT NOT NULL,
+  sujet        VARCHAR(40) NOT NULL,
   FOREIGN KEY (numero_mardi) REFERENCES mardi(numero),
   FOREIGN KEY (personne_id) REFERENCES personne(id),
-  FOREIGN KEY (lieu_id) REFERENCES lieu(id)
+  FOREIGN KEY (salle_id) REFERENCES salle(id)
 );
 
+-- L'acheteur paie, le bénéficiaire boit ou mange.
 CREATE TABLE achat (
+  id              INT AUTO_INCREMENT PRIMARY KEY,
+  numero_mardi    INT NOT NULL,
+  heure           TIME NOT NULL,
+  acheteur_id     INT NOT NULL,
+  beneficiaire_id INT NOT NULL,
+  salle_id        INT NOT NULL,
+  article         VARCHAR(20) NOT NULL,
+  prix            DECIMAL(5,2) NOT NULL,
+  FOREIGN KEY (numero_mardi) REFERENCES mardi(numero),
+  FOREIGN KEY (acheteur_id) REFERENCES personne(id),
+  FOREIGN KEY (beneficiaire_id) REFERENCES personne(id),
+  FOREIGN KEY (salle_id) REFERENCES salle(id)
+);
+
+-- Les salles serveur, et la porte d'entrée à partir de 16:50.
+CREATE TABLE badge (
   id           INT AUTO_INCREMENT PRIMARY KEY,
   numero_mardi INT NOT NULL,
   heure        TIME NOT NULL,
   personne_id  INT NOT NULL,
-  article      VARCHAR(30) NOT NULL,
-  prix         DECIMAL(5,2) NOT NULL,
+  salle_id     INT NOT NULL,
+  sens         VARCHAR(10) NOT NULL,   -- 'entrée' ou 'sortie'
   FOREIGN KEY (numero_mardi) REFERENCES mardi(numero),
-  FOREIGN KEY (personne_id) REFERENCES personne(id)
+  FOREIGN KEY (personne_id) REFERENCES personne(id),
+  FOREIGN KEY (salle_id) REFERENCES salle(id)
+);
+
+CREATE TABLE incident (
+  id           INT AUTO_INCREMENT PRIMARY KEY,
+  numero_mardi INT NOT NULL,
+  heure        TIME NOT NULL,
+  salle_id     INT NOT NULL,
+  description  VARCHAR(100) NOT NULL,
+  FOREIGN KEY (numero_mardi) REFERENCES mardi(numero),
+  FOREIGN KEY (salle_id) REFERENCES salle(id)
 );
 
 CREATE TABLE reservation (
@@ -93,464 +127,651 @@ CREATE TABLE reservation (
   numero_mardi INT NOT NULL,
   heure_debut  TIME NOT NULL,
   heure_fin    TIME NOT NULL,
-  lieu_id      INT NOT NULL,
+  salle_id     INT NOT NULL,
   personne_id  INT NOT NULL,
-  motif        VARCHAR(60) NOT NULL,
+  motif        VARCHAR(40) NOT NULL,
   FOREIGN KEY (numero_mardi) REFERENCES mardi(numero),
-  FOREIGN KEY (lieu_id) REFERENCES lieu(id),
+  FOREIGN KEY (salle_id) REFERENCES salle(id),
   FOREIGN KEY (personne_id) REFERENCES personne(id)
 );
 
-CREATE TABLE temoignage (
-  id           INT AUTO_INCREMENT PRIMARY KEY,
-  numero_mardi INT NOT NULL,
-  personne_id  INT NOT NULL,
-  texte        VARCHAR(400) NOT NULL,
-  FOREIGN KEY (numero_mardi) REFERENCES mardi(numero),
-  FOREIGN KEY (personne_id) REFERENCES personne(id)
-);
-
-CREATE TABLE journal (
+-- Ce que chaque compte fait sur chaque poste.
+CREATE TABLE journal_serveur (
   id           INT AUTO_INCREMENT PRIMARY KEY,
   numero_mardi INT NOT NULL,
   heure        TIME NOT NULL,
-  machine      VARCHAR(20) NOT NULL,
-  message      VARCHAR(150) NOT NULL,
-  FOREIGN KEY (numero_mardi) REFERENCES mardi(numero)
+  compte_id    INT NOT NULL,
+  poste_id     INT NOT NULL,
+  action       VARCHAR(60) NOT NULL,
+  FOREIGN KEY (numero_mardi) REFERENCES mardi(numero),
+  FOREIGN KEY (compte_id) REFERENCES compte(id),
+  FOREIGN KEY (poste_id) REFERENCES poste(id)
 );
 
--- Etat de chaque TPI à la fin de chaque mardi.
-CREATE TABLE tpi (
+-- personne_id = le prof qui a enregistré les notes.
+CREATE TABLE note (
+  id                   INT AUTO_INCREMENT PRIMARY KEY,
+  numero_mardi         INT NOT NULL,
+  personne_id          INT NOT NULL,
+  branche              VARCHAR(20) NOT NULL,
+  moyenne              DECIMAL(2,1) NOT NULL,
+  heure_enregistrement TIME NOT NULL,
+  FOREIGN KEY (numero_mardi) REFERENCES mardi(numero),
+  FOREIGN KEY (personne_id) REFERENCES personne(id)
+);
+
+-- Les messages que les profs envoient à leurs élèves.
+CREATE TABLE devoir (
   id           INT AUTO_INCREMENT PRIMARY KEY,
   numero_mardi INT NOT NULL,
-  apprenti_id  INT NOT NULL,
-  titre        VARCHAR(60) NOT NULL,
-  poste        VARCHAR(10) NOT NULL,
-  nb_lignes    INT NOT NULL,         -- lignes de code écrites
-  statut       VARCHAR(10) NOT NULL, -- 'en cours' ou 'rendu'
+  heure        TIME NOT NULL,
+  personne_id  INT NOT NULL,
+  message      VARCHAR(120) NOT NULL,
   FOREIGN KEY (numero_mardi) REFERENCES mardi(numero),
-  FOREIGN KEY (apprenti_id) REFERENCES personne(id)
+  FOREIGN KEY (personne_id) REFERENCES personne(id)
+);
+
+CREATE TABLE page_web (
+  id           INT PRIMARY KEY,
+  numero_mardi INT NOT NULL,
+  personne_id  INT NOT NULL,
+  titre        VARCHAR(40) NOT NULL,
+  FOREIGN KEY (numero_mardi) REFERENCES mardi(numero),
+  FOREIGN KEY (personne_id) REFERENCES personne(id)
+);
+
+CREATE TABLE erreur (
+  id          INT AUTO_INCREMENT PRIMARY KEY,
+  page_id     INT NOT NULL,
+  ligne       INT NOT NULL,
+  description VARCHAR(80) NOT NULL,
+  correction  VARCHAR(80) NOT NULL,
+  FOREIGN KEY (page_id) REFERENCES page_web(id)
 );
 
 -- =====================================================================
---  PARTIE 2 : LA JOURNÉE TYPE (mardi n° 1)
---  Pour changer quelque chose dans TOUS les mardis, c'est ici.
+--  PARTIE 2 : LES PERSONNES, LES SALLES, LES COMPTES ET LES POSTES
 -- =====================================================================
 
-INSERT INTO mardi (numero, jour, date_jour, meteo, menu) VALUES
-(1, 'mardi', '2026-05-12', 'Pluie fine, 11 degrés', 'Papet vaudois');
+-- Six fois le même mardi
+INSERT INTO mardi (numero, jour, date_jour) VALUES
+(1, 'mardi', '2026-05-12'),
+(2, 'mardi', '2026-05-12'),
+(3, 'mardi', '2026-05-12'),
+(4, 'mardi', '2026-05-12'),
+(5, 'mardi', '2026-05-12'),
+(6, 'mardi', '2026-05-12');
 
--- Toutes les personnes sont inventées.
-INSERT INTO personne (id, prenom, nom, role, classe) VALUES
-(1,  'Sylvie', 'Carrel',  'prof',       NULL),
-(2,  'Alain',  'Monnard', 'prof',       NULL),
-(3,  'Denis',  'Jaunin',  'prof',       NULL),
-(4,  'Claire', 'Vuadens', 'prof',       NULL),
-(5,  'Hugo',   'Perrier', 'prof',       NULL),
-(6,  'Nadia',  'Blondel', 'prof',       NULL),
-(7,  'Renée',  'Cuche',   'concierge',  NULL),
-(8,  'Marco',  'Testa',   'cafétéria',  NULL),
-(9,  'Loris',  'Gander',  'apprenti',   'INF4'),
-(10, 'Inès',   'Mottaz',  'apprenti',   'INF4'),
-(11, 'Théo',   'Baillif', 'apprenti',   'INF4'),
-(12, 'Sarah',  'Keller',  'apprenti',   'INF4'),
-(13, 'Noé',    'Pittet',  'apprenti',   'INF1'),
-(14, 'Lina',   'Sauter',  'apprenti',   'INF1'),
-(15, 'Karim',  'Dutoit',  'apprenti',   'POL3'),
-(16, 'Elsa',   'Brodard', 'apprenti',   'POL3'),
-(17, 'Jules',  'Cornu',   'apprenti',   'EBE2'),
-(18, 'Maya',   'Ferrat',  'apprenti',   'EBE2'),
-(19, 'David',  'Liaudet', 'apprenti',   'ELO2'),
-(20, 'Zoé',    'Grin',    'apprenti',   'ELO2'),
-(21, 'Yann',   'Rosset',  'prof',       NULL);
+INSERT INTO personne (id, prenom, nom, role) VALUES
+(1, 'Basile', 'Balisier', 'HTML Master'),
+(2, 'Firmin', 'Patchoud', 'ETML Master'),
+(3, 'Nestor', 'Neuronaz', 'AI Master'),
+(4, 'Gaspard', 'Jointet', 'SQL Master'),
+(5, 'Octave', 'Verrouz', 'CyberSec Master'),
+(6, 'Lucien', 'Tranquillet', 'Chill Master'),
+(7, 'Edmond', 'Planchoud', 'Doyen Master'),
+(8, 'Colette', 'Sprintz', 'Scrum Master'),
+(9, 'Ignace', 'Vlanier', 'VLAN Master');
 
-INSERT INTO lieu (id, nom) VALUES
-(1,  'Entrée principale'),
-(2,  'Cafétéria'),
-(3,  'Salle C204'),
-(4,  'Salle C205'),
-(5,  'Salle B12'),
-(6,  'Atelier mécanique'),
-(7,  'Atelier bois'),
-(8,  'Labo électronique'),
-(9,  'Local serveur'),
-(10, 'Salle des maîtres');
+INSERT INTO salle (id, nom, type) VALUES
+(1, 'A01', 'cours et travail'),
+(2, 'A02', 'cours et travail'),
+(3, 'A03', 'cours et travail'),
+(4, 'A11', 'cours et travail'),
+(5, 'A12', 'cours et travail'),
+(6, 'A13', 'cours et travail'),
+(7, 'B01', 'cours et travail'),
+(8, 'B02', 'cours et travail'),
+(9, 'B11', 'cours et travail'),
+(10, 'B12', 'cours et travail'),
+(11, 'B13', 'cours et travail'),
+(12, 'B21', 'cours et travail'),
+(13, 'B22', 'cours et travail'),
+(14, 'B23', 'cours et travail'),
+(15, 'C21', 'cours et travail'),
+(16, 'C22', 'cours et travail'),
+(17, 'C23', 'cours et travail'),
+(18, 'A14', 'serveur'),
+(19, 'A24', 'serveur'),
+(20, 'B14', 'repas'),
+(21, 'B24', 'repas'),
+(22, 'Cantine', 'repas'),
+(23, 'Entrée', 'entrée');
 
-INSERT INTO cours (numero_mardi, heure_debut, heure_fin, classe, branche, prof_id, lieu_id) VALUES
-(1, '08:00', '09:35', 'EBE2', 'Travail du bois', 4, 7),
-(1, '08:00', '09:35', 'ELO2', 'Montage électronique', 5, 8),
-(1, '08:00', '09:35', 'INF1', 'Bases de données', 21, 4),
-(1, '08:00', '09:35', 'INF4', 'TPI', 1, 3),
-(1, '08:00', '09:35', 'POL3', 'Mathématiques', 2, 5),
-(1, '09:55', '11:30', 'EBE2', 'Mathématiques', 2, 5),
-(1, '09:55', '11:30', 'ELO2', 'Montage électronique', 5, 8),
-(1, '09:55', '11:30', 'INF1', 'Bases de données', 21, 4),
-(1, '09:55', '11:30', 'INF4', 'TPI', 1, 3),
-(1, '09:55', '11:30', 'POL3', 'Usinage', 3, 6),
-(1, '13:00', '14:35', 'EBE2', 'Travail du bois', 4, 7),
-(1, '13:00', '14:35', 'ELO2', 'Montage électronique', 5, 8),
-(1, '13:00', '14:35', 'INF1', 'Programmation', 21, 4),
-(1, '13:00', '14:35', 'INF4', 'Mathématiques', 2, 5),
-(1, '13:00', '14:35', 'POL3', 'Usinage', 3, 6),
-(1, '14:50', '16:25', 'EBE2', 'Travail du bois', 4, 7),
-(1, '14:50', '16:25', 'ELO2', 'Mathématiques', 2, 5),
-(1, '14:50', '16:25', 'INF1', 'Programmation', 21, 4),
-(1, '14:50', '16:25', 'INF4', 'TPI', 1, 3),
-(1, '14:50', '16:25', 'POL3', 'Usinage', 3, 6);
+INSERT INTO compte (id, nom, personne_id) VALUES
+(1, 'robot', NULL),   -- compte automatique, sans personne
+(2, 'balisier', 1),
+(3, 'patchoud', 2),
+(4, 'neuronaz', 3),
+(5, 'jointet', 4),
+(6, 'verrouz', 5),
+(7, 'tranquillet', 6),
+(8, 'planchoud', 7),
+(9, 'sprintz', 8),
+(10, 'vlanier', 9);
 
--- La journée, porte par porte, dans l'ordre des heures.
-INSERT INTO passage (numero_mardi, heure, personne_id, lieu_id, sens) VALUES
-(1, '06:30', 7, 1, 'entrée'),
-(1, '06:45', 8, 1, 'entrée'),
-(1, '06:48', 8, 2, 'entrée'),
-(1, '07:05', 7, 2, 'entrée'),
-(1, '07:15', 3, 1, 'entrée'),
-(1, '07:19', 3, 6, 'entrée'),
-(1, '07:28', 4, 1, 'entrée'),
-(1, '07:32', 1, 1, 'entrée'),
-(1, '07:33', 4, 7, 'entrée'),
-(1, '07:35', 2, 1, 'entrée'),
-(1, '07:36', 1, 10, 'entrée'),
-(1, '07:38', 2, 2, 'entrée'),
-(1, '07:38', 21, 1, 'entrée'),
-(1, '07:39', 15, 1, 'entrée'),
-(1, '07:40', 5, 1, 'entrée'),
-(1, '07:41', 10, 1, 'entrée'),
-(1, '07:42', 19, 1, 'entrée'),
-(1, '07:43', 17, 1, 'entrée'),
-(1, '07:44', 13, 1, 'entrée'),
-(1, '07:45', 5, 8, 'entrée'),
-(1, '07:46', 10, 3, 'entrée'),
-(1, '07:46', 18, 1, 'entrée'),
-(1, '07:47', 14, 1, 'entrée'),
-(1, '07:48', 9, 1, 'entrée'),
-(1, '07:49', 19, 8, 'entrée'),
-(1, '07:49', 20, 1, 'entrée'),
-(1, '07:50', 12, 1, 'entrée'),
-(1, '07:50', 17, 7, 'entrée'),
-(1, '07:51', 13, 4, 'entrée'),
-(1, '07:52', 16, 1, 'entrée'),
-(1, '07:52', 18, 7, 'entrée'),
-(1, '07:52', 21, 4, 'entrée'),
-(1, '07:53', 14, 4, 'entrée'),
-(1, '07:54', 9, 3, 'entrée'),
-(1, '07:55', 1, 3, 'entrée'),
-(1, '07:55', 12, 3, 'entrée'),
-(1, '07:55', 15, 5, 'entrée'),
-(1, '07:55', 20, 8, 'entrée'),
-(1, '07:56', 2, 5, 'entrée'),
-(1, '07:57', 16, 5, 'entrée'),
-(1, '08:04', 11, 1, 'entrée'),
-(1, '08:06', 11, 3, 'entrée'),
-(1, '09:37', 10, 2, 'entrée'),
-(1, '09:38', 1, 10, 'entrée'),
-(1, '09:38', 12, 2, 'entrée'),
-(1, '09:39', 2, 10, 'entrée'),
-(1, '09:39', 11, 2, 'entrée'),
-(1, '09:40', 4, 10, 'entrée'),
-(1, '09:40', 15, 2, 'entrée'),
-(1, '09:41', 13, 2, 'entrée'),
-(1, '09:42', 16, 2, 'entrée'),
-(1, '09:43', 17, 2, 'entrée'),
-(1, '09:44', 19, 2, 'entrée'),
-(1, '09:50', 21, 4, 'entrée'),
-(1, '09:51', 5, 8, 'entrée'),
-(1, '09:52', 1, 3, 'entrée'),
-(1, '09:52', 3, 6, 'entrée'),
-(1, '09:52', 13, 4, 'entrée'),
-(1, '09:52', 19, 8, 'entrée'),
-(1, '09:53', 2, 5, 'entrée'),
-(1, '09:53', 9, 3, 'entrée'),
-(1, '09:53', 16, 6, 'entrée'),
-(1, '09:54', 10, 3, 'entrée'),
-(1, '09:54', 14, 4, 'entrée'),
-(1, '09:54', 15, 6, 'entrée'),
-(1, '09:54', 17, 5, 'entrée'),
-(1, '09:54', 20, 8, 'entrée'),
-(1, '09:55', 12, 3, 'entrée'),
-(1, '09:55', 18, 5, 'entrée'),
-(1, '09:57', 11, 3, 'entrée'),
-(1, '11:34', 13, 2, 'entrée'),
-(1, '11:35', 10, 2, 'entrée'),
-(1, '11:36', 12, 2, 'entrée'),
-(1, '11:36', 21, 2, 'entrée'),
-(1, '11:37', 15, 2, 'entrée'),
-(1, '11:38', 11, 2, 'entrée'),
-(1, '11:39', 16, 2, 'entrée'),
-(1, '11:40', 2, 10, 'entrée'),
-(1, '11:40', 17, 2, 'entrée'),
-(1, '11:41', 18, 2, 'entrée'),
-(1, '11:42', 3, 2, 'entrée'),
-(1, '11:43', 19, 2, 'entrée'),
-(1, '11:44', 20, 2, 'entrée'),
-(1, '11:45', 1, 2, 'entrée'),
-(1, '11:48', 5, 10, 'entrée'),
-(1, '11:50', 4, 2, 'entrée'),
-(1, '12:08', 9, 2, 'entrée'),
-(1, '12:15', 7, 2, 'entrée'),
-(1, '12:46', 14, 2, 'entrée'),
-(1, '12:52', 3, 6, 'entrée'),
-(1, '12:54', 4, 7, 'entrée'),
-(1, '12:55', 5, 8, 'entrée'),
-(1, '12:55', 15, 6, 'entrée'),
-(1, '12:56', 2, 5, 'entrée'),
-(1, '12:56', 10, 5, 'entrée'),
-(1, '12:56', 16, 6, 'entrée'),
-(1, '12:57', 9, 5, 'entrée'),
-(1, '12:57', 17, 7, 'entrée'),
-(1, '12:57', 21, 4, 'entrée'),
-(1, '12:58', 12, 5, 'entrée'),
-(1, '12:58', 13, 4, 'entrée'),
-(1, '12:58', 18, 7, 'entrée'),
-(1, '12:58', 19, 8, 'entrée'),
-(1, '12:59', 11, 5, 'entrée'),
-(1, '12:59', 14, 4, 'entrée'),
-(1, '12:59', 20, 8, 'entrée'),
-(1, '14:46', 1, 3, 'entrée'),
-(1, '14:47', 2, 5, 'entrée'),
-(1, '14:47', 3, 6, 'entrée'),
-(1, '14:47', 10, 3, 'entrée'),
-(1, '14:48', 4, 7, 'entrée'),
-(1, '14:48', 9, 3, 'entrée'),
-(1, '14:48', 16, 6, 'entrée'),
-(1, '14:48', 19, 5, 'entrée'),
-(1, '14:48', 21, 4, 'entrée'),
-(1, '14:49', 12, 3, 'entrée'),
-(1, '14:49', 13, 4, 'entrée'),
-(1, '14:49', 15, 6, 'entrée'),
-(1, '14:49', 17, 7, 'entrée'),
-(1, '14:49', 20, 5, 'entrée'),
-(1, '14:50', 5, 1, 'sortie'),
-(1, '14:50', 14, 4, 'entrée'),
-(1, '14:50', 18, 7, 'entrée'),
-(1, '14:52', 11, 3, 'entrée'),
-(1, '16:27', 13, 1, 'sortie'),
-(1, '16:28', 10, 1, 'sortie'),
-(1, '16:29', 9, 1, 'sortie'),
-(1, '16:29', 14, 1, 'sortie'),
-(1, '16:30', 12, 1, 'sortie'),
-(1, '16:30', 19, 1, 'sortie'),
-(1, '16:31', 11, 1, 'sortie'),
-(1, '16:31', 20, 1, 'sortie'),
-(1, '16:32', 16, 1, 'sortie'),
-(1, '16:33', 15, 1, 'sortie'),
-(1, '16:34', 17, 1, 'sortie'),
-(1, '16:35', 21, 1, 'sortie'),
-(1, '16:36', 18, 1, 'sortie'),
-(1, '16:40', 1, 1, 'sortie'),
-(1, '16:45', 2, 1, 'sortie'),
-(1, '16:50', 3, 1, 'sortie'),
-(1, '16:55', 4, 7, 'entrée'),
-(1, '17:10', 7, 10, 'entrée'),
-(1, '18:15', 8, 1, 'sortie'),
-(1, '19:05', 4, 1, 'sortie'),
-(1, '19:45', 7, 1, 'sortie');
+INSERT INTO poste (id, nom, salle_id) VALUES
+(1, 'PC-04', 18),
+(2, 'PC-09', 19),
+(3, 'PC-12', 7),
+(4, 'PC-17', 10),
+(5, 'PC-23', 12),
+(6, 'PC-31', 16);
 
-INSERT INTO achat (numero_mardi, heure, personne_id, article, prix) VALUES
-(1, '07:06', 7,  'Café',          1.50),
-(1, '09:38', 10, 'Croissant',     1.40),
-(1, '09:39', 12, 'Thé froid',     2.00),
-(1, '09:40', 11, 'Café',          1.50),
-(1, '09:41', 15, 'Croissant',     1.40),
-(1, '09:42', 13, 'Chocolat chaud',2.00),
-(1, '09:44', 17, 'Café',          1.50),
-(1, '09:45', 19, 'Thé froid',     2.00),
-(1, '11:37', 10, 'Menu du jour',  9.00),
-(1, '11:40', 11, 'Menu du jour',  9.00),
-(1, '11:42', 16, 'Menu du jour',  9.00),
-(1, '11:44', 3,  'Menu du jour',  9.00),
-(1, '11:47', 1,  'Menu du jour',  9.00),
-(1, '12:22', 9,  'Menu du jour',  9.00),
-(1, '12:48', 14, 'Sandwich',      5.50);
-
-INSERT INTO reservation (numero_mardi, heure_debut, heure_fin, lieu_id, personne_id, motif) VALUES
-(1, '11:45', '12:45', 4, 14, 'Club jeux de société'),
-(1, '17:00', '19:00', 7, 4,  'Cours du soir');
-
-INSERT INTO journal (numero_mardi, heure, machine, message) VALUES
-(1, '06:30', 'PORTE',     'Ouverture du bâtiment'),
-(1, '07:00', 'SRV-ETML',  'Démarrage des services : OK'),
-(1, '10:12', 'IMPR-C2',   'Bourrage papier'),
-(1, '10:15', 'IMPR-C2',   'Bourrage papier, encore'),
-(1, '23:58', 'SRV-ETML',  'Script retour_arriere.sh lancé depuis le poste C204-07'),
-(1, '23:59', 'SRV-ETML',  'TPI du poste C204-07 non rendu : toute l''école est restaurée à mardi 06:00');
-
-INSERT INTO tpi (numero_mardi, apprenti_id, titre, poste, nb_lignes, statut) VALUES
-(1, 9,  'Suivi des machines d''atelier',   'C204-02', 2140, 'en cours'),
-(1, 10, 'Réservation de salles',           'C204-05', 2655, 'rendu'),
-(1, 11, 'Outil de sauvegarde automatique', 'C204-07', 812,  'en cours'),
-(1, 12, 'Gestion des casiers',             'C204-11', 1930, 'en cours');
 
 -- =====================================================================
---  PARTIE 3 : LA BOUCLE
---  On copie le mardi n° 1 à l'identique pour les mardis 2 à 6.
+--  PARTIE 3 : LES SIX MARDIS
+--  Chaque table est remplie mardi par mardi. Les lignes marquées
+--  « différence » sont celles que le joueur doit repérer.
 -- =====================================================================
 
-INSERT INTO mardi (numero, jour, date_jour, meteo, menu)
-SELECT n.numero, m.jour, m.date_jour, m.meteo, m.menu
-FROM mardi m
-CROSS JOIN (SELECT 2 AS numero UNION SELECT 3 UNION SELECT 4 UNION SELECT 5 UNION SELECT 6) n
-WHERE m.numero = 1;
+-- ---------- Journée ----------
 
-INSERT INTO cours (numero_mardi, heure_debut, heure_fin, classe, branche, prof_id, lieu_id)
-SELECT m.numero, c.heure_debut, c.heure_fin, c.classe, c.branche, c.prof_id, c.lieu_id
-FROM cours c CROSS JOIN mardi m
-WHERE c.numero_mardi = 1 AND m.numero > 1
-ORDER BY m.numero, c.id;
+-- Mardi 1 (le mardi normal)
+INSERT INTO journee (numero_mardi, heure, personne_id, salle_id, action) VALUES
+(1, '08:00', 1, 20, 'Boit un café'),
+(1, '08:05', 5, 18, 'Badge pour entrer'),
+(1, '08:10', 6, 9, 'Commence le cours 319'),
+(1, '08:15', 7, 7, 'Ouvre les horaires du T3 pour les modifier'),
+(1, '08:30', 3, 12, 'Parle d''IA avec ses élèves'),
+(1, '09:00', 4, 16, 'Commence à corriger des tests'),
+(1, '09:15', 2, 19, 'Badge pour entrer et lance le patch des serveurs'),
+(1, '09:50', 6, 20, 'Achète un café à la pause'),
+(1, '09:55', 8, 21, 'Achète un thé avant son pitch'),
+(1, '10:15', 8, 17, 'Donne un pitch'),
+(1, '10:30', 9, 5, 'Refait la théorie du prochain cours'),
+(1, '11:00', 2, 19, 'Termine le patch et badge pour sortir'),
+(1, '11:05', 7, 10, 'Ouvre sa session pour afficher les horaires et oublie de la fermer'),
+(1, '11:15', 1, 10, 'Donne un cours de HTML'),
+(1, '12:00', 3, 22, 'Achète son repas'),
+(1, '12:10', 5, 18, 'Badge pour sortir manger'),
+(1, '13:00', 5, 18, 'Badge pour entrer de nouveau'),
+(1, '13:30', 9, 5, 'Donne son cours sur les VLAN'),
+(1, '14:30', 4, 16, 'Enregistre les notes des tests'),
+(1, '15:30', 7, 7, 'Enregistre les horaires du T3'),
+(1, '16:45', 5, 18, 'Badge pour sortir, en dernier'),
+(1, '17:00', 7, 23, 'Badge pour sortir de l''école');
 
-INSERT INTO passage (numero_mardi, heure, personne_id, lieu_id, sens)
-SELECT m.numero, p.heure, p.personne_id, p.lieu_id, p.sens
-FROM passage p CROSS JOIN mardi m
-WHERE p.numero_mardi = 1 AND m.numero > 1
-ORDER BY m.numero, p.id;
+-- Mardi 2
+INSERT INTO journee (numero_mardi, heure, personne_id, salle_id, action) VALUES
+(2, '08:00', 1, 20, 'Boit un café'),
+(2, '08:05', 5, 18, 'Badge pour entrer'),
+(2, '08:10', 6, 9, 'Commence le cours 319'),
+(2, '08:15', 7, 7, 'Ouvre les horaires du T3 pour les modifier'),
+(2, '08:30', 3, 12, 'Parle d''IA avec ses élèves'),
+(2, '09:00', 4, 16, 'Commence à corriger des tests'),
+(2, '09:15', 2, 19, 'Badge pour entrer et lance le patch des serveurs'),
+(2, '09:55', 8, 21, 'Achète un thé avant son pitch'),
+(2, '10:00', 6, 20, 'Achète un café à la pause'),   -- différence
+(2, '10:15', 8, 17, 'Donne un pitch'),
+(2, '10:30', 9, 5, 'Refait la théorie du prochain cours'),
+(2, '11:00', 2, 19, 'Termine le patch et badge pour sortir'),
+(2, '11:05', 7, 10, 'Ouvre sa session pour afficher les horaires et oublie de la fermer'),
+(2, '11:15', 1, 10, 'Donne un cours de HTML'),
+(2, '12:00', 3, 22, 'Achète son repas'),
+(2, '12:10', 5, 18, 'Badge pour sortir manger'),
+(2, '13:00', 5, 18, 'Badge pour entrer de nouveau'),
+(2, '13:30', 9, 5, 'Donne son cours sur les VLAN'),
+(2, '14:30', 4, 16, 'Enregistre les notes des tests'),
+(2, '15:30', 7, 7, 'Enregistre les horaires du T3'),
+(2, '16:45', 5, 18, 'Badge pour sortir, en dernier'),
+(2, '17:00', 7, 23, 'Badge pour sortir de l''école');
 
-INSERT INTO achat (numero_mardi, heure, personne_id, article, prix)
-SELECT m.numero, a.heure, a.personne_id, a.article, a.prix
-FROM achat a CROSS JOIN mardi m
-WHERE a.numero_mardi = 1 AND m.numero > 1
-ORDER BY m.numero, a.id;
+-- Mardi 3
+INSERT INTO journee (numero_mardi, heure, personne_id, salle_id, action) VALUES
+(3, '08:00', 1, 20, 'Boit un café'),
+(3, '08:05', 5, 18, 'Badge pour entrer'),
+(3, '08:10', 6, 9, 'Commence le cours 319'),
+(3, '08:15', 7, 7, 'Ouvre les horaires du T3 pour les modifier'),
+(3, '08:30', 3, 12, 'Parle d''IA avec ses élèves'),
+(3, '09:00', 4, 16, 'Commence à corriger des tests'),
+(3, '09:15', 2, 19, 'Badge pour entrer et lance le patch des serveurs'),
+(3, '09:50', 6, 20, 'Achète un café à la pause'),
+(3, '09:55', 8, 21, 'Achète un thé avant son pitch'),
+(3, '10:15', 8, 17, 'Donne un pitch'),
+(3, '10:30', 9, 5, 'Refait la théorie du prochain cours'),
+(3, '11:05', 7, 10, 'Ouvre sa session pour afficher les horaires et oublie de la fermer'),
+(3, '11:15', 1, 10, 'Donne un cours de HTML'),
+(3, '11:40', 2, 19, 'Termine le patch et badge pour sortir'),   -- différence
+(3, '12:00', 3, 21, 'Achète son repas'),   -- différence
+(3, '12:10', 5, 18, 'Badge pour sortir manger'),
+(3, '13:00', 5, 18, 'Badge pour entrer de nouveau'),
+(3, '13:30', 9, 5, 'Donne son cours sur les VLAN'),
+(3, '14:30', 4, 16, 'Enregistre les notes des tests'),
+(3, '15:30', 7, 7, 'Enregistre les horaires du T3'),
+(3, '16:45', 5, 18, 'Badge pour sortir, en dernier'),
+(3, '17:00', 7, 23, 'Badge pour sortir de l''école');
 
-INSERT INTO reservation (numero_mardi, heure_debut, heure_fin, lieu_id, personne_id, motif)
-SELECT m.numero, r.heure_debut, r.heure_fin, r.lieu_id, r.personne_id, r.motif
-FROM reservation r CROSS JOIN mardi m
-WHERE r.numero_mardi = 1 AND m.numero > 1
-ORDER BY m.numero, r.id;
+-- Mardi 4
+INSERT INTO journee (numero_mardi, heure, personne_id, salle_id, action) VALUES
+(4, '08:00', 1, 20, 'Boit un café'),
+(4, '08:05', 5, 18, 'Badge pour entrer'),
+(4, '08:10', 6, 9, 'Commence le cours 319'),
+(4, '08:15', 7, 7, 'Ouvre les horaires du T3 pour les modifier'),
+(4, '08:30', 3, 12, 'Parle d''IA avec ses élèves'),
+(4, '09:00', 4, 16, 'Commence à corriger des tests'),
+(4, '09:15', 2, 19, 'Badge pour entrer et lance le patch des serveurs'),
+(4, '09:50', 6, 20, 'Achète un café à la pause'),
+(4, '09:55', 8, 21, 'Achète un thé avant son pitch'),
+(4, '10:15', 8, 17, 'Donne un pitch'),
+(4, '10:30', 9, 5, 'Refait la théorie du prochain cours'),
+(4, '11:00', 2, 19, 'Termine le patch et badge pour sortir'),
+(4, '11:05', 7, 10, 'Ouvre sa session pour afficher les horaires et oublie de la fermer'),
+(4, '11:15', 1, 10, 'Donne un cours de HTML'),
+(4, '12:00', 3, 22, 'Achète son repas'),
+(4, '12:10', 5, 18, 'Badge pour sortir manger'),
+(4, '13:00', 5, 19, 'Badge pour entrer'),   -- différence
+(4, '13:30', 9, 5, 'Donne son cours sur les VLAN'),
+(4, '14:30', 4, 16, 'Enregistre les notes des tests'),
+(4, '14:50', 7, 7, 'Enregistre les horaires du T3'),   -- différence
+(4, '16:45', 5, 19, 'Badge pour sortir, en dernier'),   -- différence
+(4, '17:00', 7, 23, 'Badge pour sortir de l''école');
 
-INSERT INTO journal (numero_mardi, heure, machine, message)
-SELECT m.numero, j.heure, j.machine, j.message
-FROM journal j CROSS JOIN mardi m
-WHERE j.numero_mardi = 1 AND m.numero > 1
-ORDER BY m.numero, j.id;
+-- Mardi 5
+INSERT INTO journee (numero_mardi, heure, personne_id, salle_id, action) VALUES
+(5, '08:00', 1, 20, 'Boit un café'),
+(5, '08:05', 5, 18, 'Badge pour entrer'),
+(5, '08:10', 6, 9, 'Commence le cours 319'),
+(5, '08:15', 7, 7, 'Ouvre les horaires du T3 pour les modifier'),
+(5, '08:20', 1, 20, 'Annule son devoir de HTML'),   -- différence
+(5, '08:30', 3, 12, 'Parle d''IA avec ses élèves'),
+(5, '09:00', 4, 16, 'Commence à corriger des tests'),
+(5, '09:15', 2, 19, 'Badge pour entrer et lance le patch des serveurs'),
+(5, '09:50', 6, 20, 'Achète un café à la pause'),
+(5, '09:55', 8, 20, 'Achète un thé avant son pitch'),   -- différence
+(5, '10:15', 8, 17, 'Donne un pitch'),
+(5, '10:30', 9, 5, 'Refait la théorie du prochain cours'),
+(5, '11:00', 2, 19, 'Termine le patch et badge pour sortir'),
+(5, '11:05', 7, 10, 'Ouvre sa session pour afficher les horaires et oublie de la fermer'),
+(5, '11:15', 1, 10, 'Donne un cours de HTML'),
+(5, '12:00', 3, 22, 'Achète son repas'),
+(5, '12:10', 5, 18, 'Badge pour sortir manger'),
+(5, '13:00', 5, 18, 'Badge pour entrer de nouveau'),
+(5, '13:30', 9, 5, 'Donne son cours sur les VLAN'),
+(5, '14:30', 4, 16, 'Enregistre les notes des tests'),
+(5, '15:30', 7, 7, 'Enregistre les horaires du T3'),
+(5, '16:45', 5, 18, 'Badge pour sortir, en dernier'),
+(5, '17:00', 7, 23, 'Badge pour sortir de l''école');
 
-INSERT INTO tpi (numero_mardi, apprenti_id, titre, poste, nb_lignes, statut)
-SELECT m.numero, t.apprenti_id, t.titre, t.poste, t.nb_lignes, t.statut
-FROM tpi t CROSS JOIN mardi m
-WHERE t.numero_mardi = 1 AND m.numero > 1
-ORDER BY m.numero, t.id;
+-- Mardi 6
+INSERT INTO journee (numero_mardi, heure, personne_id, salle_id, action) VALUES
+(6, '07:50', 1, 20, 'Paie deux boissons'),   -- différence
+(6, '08:00', 1, 20, 'Boit un café'),
+(6, '08:05', 5, 18, 'Badge pour entrer'),
+(6, '08:10', 6, 9, 'Commence le cours 319'),
+(6, '08:15', 7, 7, 'Ouvre les horaires du T3 pour les modifier'),
+(6, '08:30', 3, 12, 'Parle d''IA avec ses élèves'),
+(6, '09:00', 4, 16, 'Commence à corriger des tests'),
+(6, '09:15', 2, 19, 'Badge pour entrer et lance le patch des serveurs'),
+(6, '09:50', 6, 20, 'Prend son café, déjà payé'),   -- différence
+(6, '09:55', 8, 21, 'Prend son thé, déjà payé'),   -- différence
+(6, '10:15', 8, 17, 'Donne un pitch'),
+(6, '10:30', 9, 5, 'Refait la théorie du prochain cours'),
+(6, '11:00', 2, 19, 'Termine le patch et badge pour sortir'),
+(6, '11:05', 7, 10, 'Ouvre sa session pour afficher les horaires et oublie de la fermer'),
+(6, '11:15', 1, 10, 'Donne un cours de HTML'),
+(6, '12:00', 3, 22, 'Achète son repas'),
+(6, '12:10', 5, 18, 'Badge pour sortir manger'),
+(6, '13:00', 5, 18, 'Badge pour entrer de nouveau'),
+(6, '13:30', 9, 6, 'Donne son cours sur les VLAN'),   -- différence
+(6, '14:30', 4, 16, 'Enregistre les notes des tests'),
+(6, '15:30', 7, 7, 'Enregistre les horaires du T3'),
+(6, '16:45', 5, 18, 'Badge pour sortir, en dernier'),
+(6, '17:00', 7, 23, 'Badge pour sortir de l''école');
 
--- =====================================================================
---  PARTIE 4 : LES DIFFÉRENCES (la solution est ici !)
---  Une seule personne se souvient des mardis précédents. Tout ce qui
---  change est dû à elle, directement ou par ricochet.
---  Pour changer l'histoire, c'est cette partie qu'il faut modifier.
--- =====================================================================
+-- ---------- Cours ----------
 
-SET @coupable = 11;   -- Théo Baillif
+-- Mardi 1 (le mardi normal)
+INSERT INTO cours (numero_mardi, heure_debut, heure_fin, personne_id, salle_id, sujet) VALUES
+(1, '08:10', '09:45', 6, 9, 'Module 319'),
+(1, '08:30', '10:05', 3, 12, 'Intelligence artificielle'),
+(1, '11:15', '11:55', 1, 10, 'HTML'),
+(1, '13:30', '15:05', 9, 5, 'VLAN');
 
--- 4.1 Il arrive toujours plus tôt (mardi 1 : 08:04).
-UPDATE passage
-SET heure = CASE numero_mardi
-              WHEN 2 THEN '07:35' WHEN 3 THEN '07:20' WHEN 4 THEN '07:10'
-              WHEN 5 THEN '06:55' WHEN 6 THEN '06:20' END
-WHERE personne_id = @coupable AND lieu_id = 1 AND sens = 'entrée' AND numero_mardi > 1;
+-- Mardi 2
+INSERT INTO cours (numero_mardi, heure_debut, heure_fin, personne_id, salle_id, sujet) VALUES
+(2, '08:10', '09:58', 6, 9, 'Module 319'),   -- différence
+(2, '08:30', '10:05', 3, 12, 'Intelligence artificielle'),
+(2, '11:15', '11:55', 1, 10, 'HTML'),
+(2, '13:30', '15:05', 9, 5, 'VLAN');
 
-UPDATE passage SET heure = '07:50'
-WHERE personne_id = @coupable AND lieu_id = 3 AND heure = '08:06' AND numero_mardi > 1;
+-- Mardi 3
+INSERT INTO cours (numero_mardi, heure_debut, heure_fin, personne_id, salle_id, sujet) VALUES
+(3, '08:10', '09:45', 6, 9, 'Module 319'),
+(3, '08:30', '10:05', 3, 12, 'Intelligence artificielle'),
+(3, '11:15', '11:55', 1, 10, 'HTML'),
+(3, '13:30', '15:05', 9, 5, 'VLAN');
 
--- 4.2 Un café de plus à chaque mardi.
-INSERT INTO achat (numero_mardi, heure, personne_id, article, prix) VALUES
-(2, '07:41', @coupable, 'Café', 1.50),
-(3, '07:28', @coupable, 'Café', 1.50),
-(3, '14:38', @coupable, 'Café', 1.50),
-(4, '07:15', @coupable, 'Café', 1.50),
-(4, '12:45', @coupable, 'Café', 1.50),
-(4, '14:38', @coupable, 'Café', 1.50),
-(5, '07:02', @coupable, 'Café', 1.50),
-(5, '12:45', @coupable, 'Café', 1.50),
-(5, '14:38', @coupable, 'Café', 1.50),
-(5, '16:30', @coupable, 'Café', 1.50),
-(6, '07:02', @coupable, 'Café', 1.50),
-(6, '12:45', @coupable, 'Café', 1.50),
-(6, '14:38', @coupable, 'Café', 1.50),
-(6, '16:30', @coupable, 'Café', 1.50),
-(6, '18:05', @coupable, 'Café', 1.50);
+-- Mardi 4
+INSERT INTO cours (numero_mardi, heure_debut, heure_fin, personne_id, salle_id, sujet) VALUES
+(4, '08:10', '09:45', 6, 9, 'Module 319'),
+(4, '08:30', '10:05', 3, 12, 'Intelligence artificielle'),
+(4, '11:15', '11:55', 1, 10, 'HTML'),
+(4, '13:30', '15:05', 9, 5, 'VLAN');
 
--- Le badge passe à la cafétéria une minute avant chaque café ajouté.
-INSERT INTO passage (numero_mardi, heure, personne_id, lieu_id, sens)
-SELECT numero_mardi, SUBTIME(heure, '00:01:00'), personne_id, 2, 'entrée'
-FROM achat
-WHERE personne_id = @coupable AND article = 'Café' AND heure <> '09:40'
-ORDER BY numero_mardi, heure;
+-- Mardi 5
+INSERT INTO cours (numero_mardi, heure_debut, heure_fin, personne_id, salle_id, sujet) VALUES
+(5, '08:10', '09:45', 6, 9, 'Module 319'),
+(5, '08:30', '10:05', 3, 12, 'Intelligence artificielle'),
+(5, '11:15', '11:55', 1, 10, 'HTML'),
+(5, '13:30', '15:05', 9, 5, 'VLAN');
 
--- 4.3 Son TPI avance alors que ceux des autres ne bougent pas.
-UPDATE tpi
-SET nb_lignes = CASE numero_mardi
-                  WHEN 2 THEN 1190 WHEN 3 THEN 1745 WHEN 4 THEN 2480
-                  WHEN 5 THEN 3360 WHEN 6 THEN 4207 END
-WHERE apprenti_id = @coupable AND numero_mardi > 1;
+-- Mardi 6
+INSERT INTO cours (numero_mardi, heure_debut, heure_fin, personne_id, salle_id, sujet) VALUES
+(6, '08:10', '09:45', 6, 9, 'Module 319'),
+(6, '08:30', '10:05', 3, 12, 'Intelligence artificielle'),
+(6, '11:15', '11:55', 1, 10, 'HTML'),
+(6, '13:30', '15:05', 9, 6, 'VLAN');   -- différence
 
--- 4.4 Mardi 3 : il renverse son café sur M. Monnard, qui rentre se changer.
---     Mme Blondel le remplace toute la journée.
-UPDATE cours SET prof_id = 6 WHERE prof_id = 2 AND numero_mardi = 3;
-DELETE FROM passage WHERE personne_id = 2 AND numero_mardi = 3 AND heure > '07:40';
-INSERT INTO passage (numero_mardi, heure, personne_id, lieu_id, sens) VALUES
-(3, '07:46', 2, 1, 'sortie'),
-(3, '07:55', 6, 1, 'entrée'),
-(3, '07:59', 6, 5, 'entrée'),
-(3, '09:53', 6, 5, 'entrée'),
-(3, '12:56', 6, 5, 'entrée'),
-(3, '14:47', 6, 5, 'entrée'),
-(3, '16:45', 6, 1, 'sortie');
+-- ---------- Achats ----------
 
--- 4.5 Mardi 4 : il emprunte le badge de Loris pour le local serveur,
---     pendant que Loris mange à la cafétéria.
-INSERT INTO passage (numero_mardi, heure, personne_id, lieu_id, sens) VALUES
-(4, '12:21', 9, 9, 'entrée');
+-- Mardi 1 (le mardi normal)
+INSERT INTO achat (numero_mardi, heure, acheteur_id, beneficiaire_id, salle_id, article, prix) VALUES
+(1, '08:00', 1, 1, 20, 'Café', 1.5),
+(1, '09:50', 6, 6, 20, 'Café', 1.5),
+(1, '09:55', 8, 8, 21, 'Thé', 1.5),
+(1, '12:00', 3, 3, 22, 'Repas', 9.0);
 
--- 4.6 Mardi 5 : il retient Elsa dans le couloir. Elle arrive en retard
---     à son cours de 08:00, et lui aussi.
-UPDATE passage SET heure = '08:12'
-WHERE personne_id = 16 AND numero_mardi = 5 AND heure = '07:57';
-UPDATE passage SET heure = '08:14'
-WHERE personne_id = @coupable AND numero_mardi = 5 AND heure = '07:50';
+-- Mardi 2
+INSERT INTO achat (numero_mardi, heure, acheteur_id, beneficiaire_id, salle_id, article, prix) VALUES
+(2, '08:00', 1, 1, 20, 'Café', 1.5),
+(2, '09:55', 8, 8, 21, 'Thé', 1.5),
+(2, '10:00', 6, 6, 20, 'Café', 1.5),   -- différence
+(2, '12:00', 3, 3, 22, 'Repas', 9.0);
 
--- 4.7 Mardis 5 et 6 : il réserve la salle C204 et reste le soir.
-INSERT INTO reservation (numero_mardi, heure_debut, heure_fin, lieu_id, personne_id, motif) VALUES
-(5, '17:00', '19:30', 3, @coupable, 'Finitions'),
-(6, '17:00', '22:30', 3, @coupable, 'Finitions des finitions');
-UPDATE passage SET heure = IF(numero_mardi = 5, '19:31', '22:31')
-WHERE personne_id = @coupable AND sens = 'sortie' AND numero_mardi IN (5, 6);
-INSERT INTO passage (numero_mardi, heure, personne_id, lieu_id, sens) VALUES
-(5, '16:58', @coupable, 3, 'entrée'),
-(6, '16:58', @coupable, 3, 'entrée'),
-(6, '18:20', @coupable, 3, 'entrée');
+-- Mardi 3
+INSERT INTO achat (numero_mardi, heure, acheteur_id, beneficiaire_id, salle_id, article, prix) VALUES
+(3, '08:00', 1, 1, 20, 'Café', 1.5),
+(3, '09:50', 6, 6, 20, 'Café', 1.5),
+(3, '09:55', 8, 8, 21, 'Thé', 1.5),
+(3, '12:00', 3, 3, 21, 'Repas', 9.0);   -- différence
 
--- 4.8 Mardi 6 : la concierge ouvre plus tôt pour lui et ferme plus tard.
-UPDATE passage SET heure = '06:15'
-WHERE personne_id = 7 AND numero_mardi = 6 AND lieu_id = 1 AND sens = 'entrée';
-UPDATE passage SET heure = '22:45'
-WHERE personne_id = 7 AND numero_mardi = 6 AND sens = 'sortie';
-UPDATE journal SET heure = '06:15'
-WHERE machine = 'PORTE' AND numero_mardi = 6;
+-- Mardi 4
+INSERT INTO achat (numero_mardi, heure, acheteur_id, beneficiaire_id, salle_id, article, prix) VALUES
+(4, '08:00', 1, 1, 20, 'Café', 1.5),
+(4, '09:50', 6, 6, 20, 'Café', 1.5),
+(4, '09:55', 8, 8, 21, 'Thé', 1.5),
+(4, '12:00', 3, 3, 22, 'Repas', 9.0);
 
--- 4.9 Les témoignages.
-INSERT INTO temoignage (numero_mardi, personne_id, texte) VALUES
-(1, 3,  'Un mardi comme les autres. Il pleut, l''imprimante est en panne, tout va bien.'),
-(2, 8,  'Un apprenti m''a annoncé le menu avant que je l''affiche. Il a même dit : « Encore du papet. »'),
-(3, 2,  'Un apprenti m''a renversé son café dessus. Le plus bizarre, c''est qu''il s''est excusé avant de me rentrer dedans.'),
-(4, 9,  'Le local serveur ? Moi, je mangeais. J''avais prêté mon badge à quelqu''un de ma classe.'),
-(5, 16, 'Je suis arrivée en retard en cours parce qu''un apprenti m''a arrêtée dans le couloir pour me demander quel jour on était. Je lui ai dit mardi. Il a soupiré.'),
-(6, 7,  'Il y avait déjà un apprenti devant la porte, sous la pluie. J''ai ouvert plus tôt. Le soir, j''ai dû le mettre dehors.'),
-(6, 11, 'Fatigué, moi ? Non. Encore une journée et ce sera parfait. Juste une.');
+-- Mardi 5
+INSERT INTO achat (numero_mardi, heure, acheteur_id, beneficiaire_id, salle_id, article, prix) VALUES
+(5, '08:00', 1, 1, 20, 'Café', 1.5),
+(5, '09:50', 6, 6, 20, 'Café', 1.5),
+(5, '09:55', 8, 8, 20, 'Thé', 1.5),   -- différence
+(5, '12:00', 3, 3, 22, 'Repas', 9.0);
 
--- =====================================================================
---  PARTIE 5 : LA FIN DE L'ENQUÊTE
---  Le joueur lit cette vue après son UPDATE.
--- =====================================================================
+-- Mardi 6
+INSERT INTO achat (numero_mardi, heure, acheteur_id, beneficiaire_id, salle_id, article, prix) VALUES
+(6, '07:50', 1, 6, 20, 'Café', 1.5),   -- différence
+(6, '07:50', 1, 8, 20, 'Thé', 1.5),   -- différence
+(6, '08:00', 1, 1, 20, 'Café', 1.5),
+(6, '12:00', 3, 3, 22, 'Repas', 9.0);
 
-CREATE VIEW demain AS
-SELECT CASE
-         WHEN SUM(suspect.apprenti_id IS NOT NULL AND t.statut = 'rendu') = 0
-           THEN 'Demain, on sera mardi 12 mai 2026. Encore.'
-         WHEN SUM(suspect.apprenti_id IS NULL AND t.statut = 'en cours') < 2
-           THEN 'Un TPI a été rendu par erreur : son auteur n''est pas content. Relance le script et recommence.'
-         ELSE 'Demain, on sera MERCREDI 13 mai 2026. La boucle est cassée, bravo !'
-       END AS resultat
-FROM tpi t
-LEFT JOIN (SELECT apprenti_id FROM tpi
-           GROUP BY apprenti_id
-           HAVING COUNT(DISTINCT nb_lignes) > 1) suspect
-       ON suspect.apprenti_id = t.apprenti_id
-WHERE t.numero_mardi = 6;
+-- ---------- Badges ----------
 
-SET SESSION sql_safe_updates = @ancien_mode;
+-- Mardi 1 (le mardi normal)
+INSERT INTO badge (numero_mardi, heure, personne_id, salle_id, sens) VALUES
+(1, '08:05', 5, 18, 'entrée'),
+(1, '09:15', 2, 19, 'entrée'),
+(1, '11:00', 2, 19, 'sortie'),
+(1, '12:10', 5, 18, 'sortie'),
+(1, '13:00', 5, 18, 'entrée'),
+(1, '16:45', 5, 18, 'sortie'),
+(1, '17:00', 7, 23, 'sortie');
+
+-- Mardi 2
+INSERT INTO badge (numero_mardi, heure, personne_id, salle_id, sens) VALUES
+(2, '08:05', 5, 18, 'entrée'),
+(2, '09:15', 2, 19, 'entrée'),
+(2, '11:00', 2, 19, 'sortie'),
+(2, '12:10', 5, 18, 'sortie'),
+(2, '13:00', 5, 18, 'entrée'),
+(2, '16:45', 5, 18, 'sortie'),
+(2, '17:00', 7, 23, 'sortie');
+
+-- Mardi 3
+INSERT INTO badge (numero_mardi, heure, personne_id, salle_id, sens) VALUES
+(3, '08:05', 5, 18, 'entrée'),
+(3, '09:15', 2, 19, 'entrée'),
+(3, '11:40', 2, 19, 'sortie'),   -- différence
+(3, '12:10', 5, 18, 'sortie'),
+(3, '13:00', 5, 18, 'entrée'),
+(3, '16:45', 5, 18, 'sortie'),
+(3, '17:00', 7, 23, 'sortie');
+
+-- Mardi 4
+INSERT INTO badge (numero_mardi, heure, personne_id, salle_id, sens) VALUES
+(4, '08:05', 5, 18, 'entrée'),
+(4, '09:15', 2, 19, 'entrée'),
+(4, '11:00', 2, 19, 'sortie'),
+(4, '12:10', 5, 18, 'sortie'),
+(4, '13:00', 5, 19, 'entrée'),   -- différence
+(4, '16:45', 5, 19, 'sortie'),   -- différence
+(4, '17:00', 7, 23, 'sortie');
+
+-- Mardi 5
+INSERT INTO badge (numero_mardi, heure, personne_id, salle_id, sens) VALUES
+(5, '08:05', 5, 18, 'entrée'),
+(5, '09:15', 2, 19, 'entrée'),
+(5, '11:00', 2, 19, 'sortie'),
+(5, '12:10', 5, 18, 'sortie'),
+(5, '13:00', 5, 18, 'entrée'),
+(5, '16:45', 5, 18, 'sortie'),
+(5, '17:00', 7, 23, 'sortie');
+
+-- Mardi 6
+INSERT INTO badge (numero_mardi, heure, personne_id, salle_id, sens) VALUES
+(6, '08:05', 5, 18, 'entrée'),
+(6, '09:15', 2, 19, 'entrée'),
+(6, '11:00', 2, 19, 'sortie'),
+(6, '12:10', 5, 18, 'sortie'),
+(6, '13:00', 5, 18, 'entrée'),
+(6, '16:45', 5, 18, 'sortie'),
+(6, '17:00', 7, 23, 'sortie');
+
+-- ---------- Journal du serveur ----------
+
+-- Mardi 1 (le mardi normal)
+INSERT INTO journal_serveur (numero_mardi, heure, compte_id, poste_id, action) VALUES
+(1, '06:00', 1, 1, 'Sauvegarde du matin'),
+(1, '08:15', 8, 3, 'Ouverture de session'),
+(1, '09:00', 5, 6, 'Ouverture de session'),
+(1, '09:20', 3, 2, 'Lancement du patch'),
+(1, '10:55', 3, 2, 'Fin du patch'),
+(1, '11:05', 8, 4, 'Ouverture de session'),
+(1, '14:32', 5, 6, 'Fermeture de session'),
+(1, '15:32', 8, 3, 'Fermeture de session'),
+(1, '23:59', 8, 4, 'Restauration de la sauvegarde');
+
+-- Mardi 2
+INSERT INTO journal_serveur (numero_mardi, heure, compte_id, poste_id, action) VALUES
+(2, '06:00', 1, 1, 'Sauvegarde du matin'),
+(2, '08:15', 8, 3, 'Ouverture de session'),
+(2, '09:00', 5, 6, 'Ouverture de session'),
+(2, '09:20', 3, 2, 'Lancement du patch'),
+(2, '10:55', 3, 2, 'Fin du patch'),
+(2, '11:05', 8, 4, 'Ouverture de session'),
+(2, '14:32', 5, 6, 'Fermeture de session'),
+(2, '15:32', 8, 3, 'Fermeture de session'),
+(2, '23:59', 8, 4, 'Restauration de la sauvegarde');
+
+-- Mardi 3
+INSERT INTO journal_serveur (numero_mardi, heure, compte_id, poste_id, action) VALUES
+(3, '06:00', 1, 1, 'Sauvegarde du matin'),
+(3, '08:15', 8, 3, 'Ouverture de session'),
+(3, '09:00', 5, 6, 'Ouverture de session'),
+(3, '09:20', 3, 2, 'Lancement du patch'),
+(3, '11:05', 8, 4, 'Ouverture de session'),
+(3, '11:35', 3, 2, 'Fin du patch'),   -- différence
+(3, '14:32', 5, 6, 'Fermeture de session'),
+(3, '15:32', 8, 3, 'Fermeture de session'),
+(3, '23:59', 8, 4, 'Restauration de la sauvegarde');
+
+-- Mardi 4
+INSERT INTO journal_serveur (numero_mardi, heure, compte_id, poste_id, action) VALUES
+(4, '06:00', 1, 1, 'Sauvegarde du matin'),
+(4, '08:15', 8, 3, 'Ouverture de session'),
+(4, '09:00', 5, 6, 'Ouverture de session'),
+(4, '09:20', 3, 2, 'Lancement du patch'),
+(4, '10:55', 3, 2, 'Fin du patch'),
+(4, '11:05', 8, 4, 'Ouverture de session'),
+(4, '14:32', 5, 6, 'Fermeture de session'),
+(4, '14:52', 8, 3, 'Fermeture de session'),   -- différence
+(4, '23:59', 8, 4, 'Restauration de la sauvegarde');
+
+-- Mardi 5
+INSERT INTO journal_serveur (numero_mardi, heure, compte_id, poste_id, action) VALUES
+(5, '06:00', 1, 1, 'Sauvegarde du matin'),
+(5, '08:15', 8, 3, 'Ouverture de session'),
+(5, '09:00', 5, 6, 'Ouverture de session'),
+(5, '09:20', 3, 2, 'Lancement du patch'),
+(5, '10:55', 3, 2, 'Fin du patch'),
+(5, '11:05', 8, 4, 'Ouverture de session'),
+(5, '14:32', 5, 6, 'Fermeture de session'),
+(5, '15:32', 8, 3, 'Fermeture de session'),
+(5, '23:59', 8, 4, 'Restauration de la sauvegarde');
+
+-- Mardi 6
+INSERT INTO journal_serveur (numero_mardi, heure, compte_id, poste_id, action) VALUES
+(6, '06:00', 1, 1, 'Sauvegarde du matin'),
+(6, '08:15', 8, 3, 'Ouverture de session'),
+(6, '09:00', 5, 6, 'Ouverture de session'),
+(6, '09:20', 3, 2, 'Lancement du patch'),
+(6, '10:55', 3, 2, 'Fin du patch'),
+(6, '11:05', 8, 4, 'Ouverture de session'),
+(6, '14:32', 5, 6, 'Fermeture de session'),
+(6, '15:32', 8, 3, 'Fermeture de session'),
+(6, '23:59', 8, 4, 'Restauration de la sauvegarde');
+
+-- ---------- Devoirs ----------
+
+-- Mardi 1 (le mardi normal)
+INSERT INTO devoir (numero_mardi, heure, personne_id, message) VALUES
+(1, '11:50', 1, 'Refaire la page du cours sans regarder la solution.'),
+(1, '14:35', 4, 'Les notes du test de SQL sont en ligne. On en parle au prochain cours.'),
+(1, '15:00', 9, 'Relire la théorie sur les VLAN.');
+
+-- Mardi 2
+INSERT INTO devoir (numero_mardi, heure, personne_id, message) VALUES
+(2, '11:50', 1, 'Refaire la page du cours sans regarder la solution.'),
+(2, '14:35', 4, 'Les notes du test de SQL sont en ligne. On en parle au prochain cours.'),
+(2, '15:00', 9, 'Relire la théorie sur les VLAN.');
+
+-- Mardi 3
+INSERT INTO devoir (numero_mardi, heure, personne_id, message) VALUES
+(3, '11:50', 1, 'Refaire la page du cours sans regarder la solution.'),
+(3, '14:35', 4, 'Les notes du test de SQL sont en ligne. On en parle au prochain cours.'),
+(3, '15:00', 9, 'Relire la théorie sur les VLAN.');
+
+-- Mardi 4
+INSERT INTO devoir (numero_mardi, heure, personne_id, message) VALUES
+(4, '11:50', 1, 'Refaire la page du cours sans regarder la solution.'),
+(4, '14:35', 4, 'Les notes du test de SQL sont en ligne. On en parle au prochain cours.'),
+(4, '15:00', 9, 'Relire la théorie sur les VLAN.');
+
+-- Mardi 5
+INSERT INTO devoir (numero_mardi, heure, personne_id, message) VALUES
+(5, '08:20', 1, 'Devoir de HTML annulé, à cause des mauvaises notes en SQL.'),   -- différence
+(5, '14:35', 4, 'Les notes du test de SQL sont en ligne. On en parle au prochain cours.'),
+(5, '15:00', 9, 'Relire la théorie sur les VLAN.');
+
+-- Mardi 6
+INSERT INTO devoir (numero_mardi, heure, personne_id, message) VALUES
+(6, '11:50', 1, 'Refaire la page du cours sans regarder la solution.'),
+(6, '14:35', 4, 'Les notes du test de SQL sont en ligne. On en parle au prochain cours.'),
+(6, '15:00', 9, 'Relire la théorie sur les VLAN.');
+
+-- ---------- Tables plus courtes ----------
+
+INSERT INTO note (numero_mardi, personne_id, branche, moyenne, heure_enregistrement) VALUES
+(1, 4, 'SQL', 3.4, '14:30'),
+(2, 4, 'SQL', 3.4, '14:30'),
+(3, 4, 'SQL', 3.4, '14:30'),
+(4, 4, 'SQL', 3.4, '14:30'),
+(5, 4, 'SQL', 3.4, '14:30'),
+(6, 4, 'SQL', 3.4, '14:30');
+
+INSERT INTO reservation (numero_mardi, heure_debut, heure_fin, salle_id, personne_id, motif) VALUES
+(1, '10:15', '10:45', 17, 8, 'Pitch'),
+(2, '10:15', '10:45', 17, 8, 'Pitch'),
+(3, '10:15', '10:45', 17, 8, 'Pitch'),
+(4, '10:15', '10:45', 17, 8, 'Pitch'),
+(4, '15:00', '16:00', 15, 7, 'Réunion des doyens'),   -- différence
+(5, '10:15', '10:45', 17, 8, 'Pitch'),
+(6, '10:15', '10:45', 17, 8, 'Pitch');
+
+INSERT INTO incident (numero_mardi, heure, salle_id, description) VALUES
+(3, '10:50', 19, 'Le patch des serveurs a échoué, il faut le relancer'),
+(3, '11:30', 22, 'Fuite d''eau, la cantine est fermée'),
+(4, '12:45', 18, 'Le lecteur de badge est en panne'),
+(5, '09:40', 21, 'La machine à boissons est en panne'),
+(6, '13:15', 5, 'Le projecteur est en panne');
+
+INSERT INTO page_web (id, numero_mardi, personne_id, titre) VALUES
+(1, 1, 1, 'Page du cours de HTML'),
+(2, 2, 1, 'Page du cours de HTML'),
+(3, 3, 1, 'Page du cours de HTML'),
+(4, 4, 1, 'Page du cours de HTML'),
+(5, 5, 1, 'Page du cours de HTML'),
+(6, 6, 1, 'Page du cours de HTML'),
+(7, 1, 9, 'Résumé sur les VLAN'),
+(8, 2, 9, 'Résumé sur les VLAN'),
+(9, 3, 9, 'Résumé sur les VLAN'),
+(10, 4, 9, 'Résumé sur les VLAN'),
+(11, 5, 9, 'Résumé sur les VLAN'),
+(12, 6, 9, 'Résumé sur les VLAN');
+
+-- La page de Balisier a 12, 9, 6, 4, 2 puis 1 erreur. Celle de Vlanier en garde 3.
+INSERT INTO erreur (page_id, ligne, description, correction) VALUES
+(1, 3, 'La balise title est vide', '<title>Mon cours de HTML</title>'),
+(1, 5, 'Le jeu de caractères manque, les accents sont illisibles', '<meta charset="utf-8">'),
+(1, 9, 'La balise h1 n''est pas fermée', '</h1>'),
+(1, 12, 'L''image n''a pas de texte alternatif', 'alt="Logo de l''ETML"'),
+(1, 14, 'Le lien ne mène nulle part', 'href="https://www.etml.ch"'),
+(1, 17, 'Un point-virgule manque dans le CSS', 'color: black;'),
+(1, 20, 'La liste n''est pas fermée', '</ul>'),
+(1, 23, 'Le texte est blanc sur fond blanc', 'color: black;'),
+(1, 26, 'Le bouton n''a pas de texte', '<button>Envoyer</button>'),
+(1, 31, 'Deux éléments ont le même id', 'id="menu-bas"'),
+(1, 34, 'Le tableau n''a pas d''en-tête', '<th>Heure</th>'),
+(1, 42, 'Une div n''est pas centrée', 'margin: 0 auto;'),
+(2, 12, 'L''image n''a pas de texte alternatif', 'alt="Logo de l''ETML"'),
+(2, 14, 'Le lien ne mène nulle part', 'href="https://www.etml.ch"'),
+(2, 17, 'Un point-virgule manque dans le CSS', 'color: black;'),
+(2, 20, 'La liste n''est pas fermée', '</ul>'),
+(2, 23, 'Le texte est blanc sur fond blanc', 'color: black;'),
+(2, 26, 'Le bouton n''a pas de texte', '<button>Envoyer</button>'),
+(2, 31, 'Deux éléments ont le même id', 'id="menu-bas"'),
+(2, 34, 'Le tableau n''a pas d''en-tête', '<th>Heure</th>'),
+(2, 42, 'Une div n''est pas centrée', 'margin: 0 auto;'),
+(3, 20, 'La liste n''est pas fermée', '</ul>'),
+(3, 23, 'Le texte est blanc sur fond blanc', 'color: black;'),
+(3, 26, 'Le bouton n''a pas de texte', '<button>Envoyer</button>'),
+(3, 31, 'Deux éléments ont le même id', 'id="menu-bas"'),
+(3, 34, 'Le tableau n''a pas d''en-tête', '<th>Heure</th>'),
+(3, 42, 'Une div n''est pas centrée', 'margin: 0 auto;'),
+(4, 26, 'Le bouton n''a pas de texte', '<button>Envoyer</button>'),
+(4, 31, 'Deux éléments ont le même id', 'id="menu-bas"'),
+(4, 34, 'Le tableau n''a pas d''en-tête', '<th>Heure</th>'),
+(4, 42, 'Une div n''est pas centrée', 'margin: 0 auto;'),
+(5, 34, 'Le tableau n''a pas d''en-tête', '<th>Heure</th>'),
+(5, 42, 'Une div n''est pas centrée', 'margin: 0 auto;'),
+(6, 42, 'Une div n''est pas centrée', 'margin: 0 auto;'),
+(7, 4, 'La balise title est vide', '<title>VLAN</title>'),
+(7, 11, 'L''image n''a pas de texte alternatif', 'alt="Schéma du réseau"'),
+(7, 18, 'Le tableau n''est pas fermé', '</table>'),
+(8, 4, 'La balise title est vide', '<title>VLAN</title>'),
+(8, 11, 'L''image n''a pas de texte alternatif', 'alt="Schéma du réseau"'),
+(8, 18, 'Le tableau n''est pas fermé', '</table>'),
+(9, 4, 'La balise title est vide', '<title>VLAN</title>'),
+(9, 11, 'L''image n''a pas de texte alternatif', 'alt="Schéma du réseau"'),
+(9, 18, 'Le tableau n''est pas fermé', '</table>'),
+(10, 4, 'La balise title est vide', '<title>VLAN</title>'),
+(10, 11, 'L''image n''a pas de texte alternatif', 'alt="Schéma du réseau"'),
+(10, 18, 'Le tableau n''est pas fermé', '</table>'),
+(11, 4, 'La balise title est vide', '<title>VLAN</title>'),
+(11, 11, 'L''image n''a pas de texte alternatif', 'alt="Schéma du réseau"'),
+(11, 18, 'Le tableau n''est pas fermé', '</table>'),
+(12, 4, 'La balise title est vide', '<title>VLAN</title>'),
+(12, 11, 'L''image n''a pas de texte alternatif', 'alt="Schéma du réseau"'),
+(12, 18, 'Le tableau n''est pas fermé', '</table>');
