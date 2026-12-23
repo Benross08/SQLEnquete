@@ -1,12 +1,14 @@
 # Le jour sans fin
 
-Mardi 12 mai 2026, à l'ETML. Balisier boit son café à 08:00, Verrouz badge en salle serveur et Tranquillet commence son cours. Comme hier. Et comme avant-hier.
+Mercredi matin, à l'ETML. Tout le monde croit que hier, c'était mardi. Un mardi banal : du café, un patch, un cours sur les VLAN.
 
-L'école revit le même mardi en boucle et personne ne s'en rend compte. La base de données, elle, a tout gardé.
+Mais en ouvrant la base de données de l'école, tu découvres que ce mardi y est enregistré **36 fois**. L'école l'a revécu en boucle pendant l'équivalent d'une année scolaire, et personne ne s'en souvient.
 
-Quelqu'un se souvient de tout. **Compare les mardis, trouve cette personne et découvre ce qu'il lui manque pour que mercredi arrive.**
+Sauf une personne. **Trouve qui a provoqué la boucle, pourquoi, et comment elle s'est arrêtée.**
 
 On cherche seulement dans la base, sans rien modifier. `SELECT`, `WHERE`, `JOIN`, `ORDER BY`, `COUNT` et `GROUP BY` suffisent.
+
+Un conseil : aucun mardi ne donne la réponse à lui seul. Il faut les croiser.
 
 ## Les tables
 
@@ -15,19 +17,21 @@ On cherche seulement dans la base, sans rien modifier. `SELECT`, `WHERE`, `JOIN`
 | `mardi` | Les mardis enregistrés |
 | `personne` | Les personnes de l'école |
 | `salle` | Les salles, la cantine et l'entrée |
-| `journee` | Qui fait quoi, où et à quelle heure |
+| `journee` | Le programme habituel : qui, où et à quelle heure |
 | `cours` | Les cours donnés, avec leur heure de fin réelle |
+| `presence` | Les profs qui assistent au cours ou au pitch de quelqu'un d'autre |
 | `achat` | Les boissons et les repas : qui paie et pour qui |
 | `badge` | Les badges des salles serveur, et de l'entrée dès 16:50 |
 | `incident` | Les pannes et les problèmes |
 | `reservation` | Les salles réservées |
+| `pret` | Le matériel et les livres empruntés |
 | `compte` | Les comptes informatiques et leur propriétaire |
 | `poste` | Les ordinateurs et leur salle |
 | `journal_serveur` | Ce que chaque compte fait sur chaque poste |
 | `note` | L'heure où les notes d'un test sont enregistrées |
 | `devoir` | Les messages des profs à leurs élèves |
-| `page_web` | Les pages web des profs |
-| `erreur` | Les erreurs de chaque page web |
+| `version` | L'état d'une page web à la fin de chaque mardi |
+| `erreur` | Les erreurs qui restent dans chaque version |
 
 Une colonne en `_id` contient le numéro d'une ligne d'une autre table : `badge.salle_id` correspond à `salle.id`. Presque toutes les tables ont aussi un `numero_mardi`, qui permet de comparer les journées.
 
@@ -37,7 +41,7 @@ Une colonne en `_id` contient le numéro d'une ligne d'une autre table : `badge.
 
 **2.** Qui fait quoi, où et à quelle heure le mardi 1 ? C'est la journée normale.
 
-**3.** Un des mardis, Tranquillet achète son café plus tard. Pourquoi ?
+**3.** Combien de fois Tranquillet achète-t-il son café à chaque heure ? Pourquoi change-t-il d'heure une fois ? Compte bien : il y a un détail à garder pour plus tard.
 
 <details><summary>Indice</summary>
 
@@ -51,7 +55,7 @@ Compare la fin de son cours et l'heure de son achat. Les deux tables doivent par
 Cherche un incident du même mardi, dans la même salle.
 </details>
 
-**5.** Le mardi 4, Verrouz change de salle serveur. Pourquoi ?
+**5.** Combien de fois Verrouz badge-t-il dans chaque salle serveur ? Pourquoi change-t-il de salle un jour ?
 
 <details><summary>Indice</summary>
 
@@ -60,36 +64,57 @@ Il y a deux salles dans cette histoire : celle du badge et celle de l'incident. 
 
 ## Acte 2 : le coupable idéal
 
-**6.** Chaque soir à 23:59, une sauvegarde est restaurée. Avec le compte de qui, et combien de fois ?
+**6.** À 23:59, une sauvegarde est restaurée. Avec le compte de qui, et combien de fois ? Est-ce que ça arrive tous les mardis ?
 
 **7.** À quelle heure cette personne quitte-t-elle l'école, et combien de fois à cette heure ? Est-ce que ça colle ?
 
 **8.** Dans quelle salle se trouve le poste qui lance la restauration ?
 
-**9.** Qui passe dans cette salle pendant la journée ?
+**9.** Qui passe dans cette salle pendant la journée, et combien de fois ?
 
-## Acte 3 : la personne qui se souvient
+## Acte 3 : la page qui n'oublie rien
 
 <details><summary>À ouvrir seulement après l'étape 9</summary>
 
-**10.** Combien d'erreurs a la page web de Balisier, mardi après mardi ? Compare avec l'autre page web de la base.
+**10.** Une page web survit à la boucle. Combien d'erreurs a-t-elle chaque mardi, et où est-elle enregistrée ?
 
-**11.** Qui parle des notes du test avant qu'elles soient enregistrées ?
+**11.** Qui a emprunté cet objet ?
+
+**12.** Qui assistait à un cours ou à un pitch les mardis où un morceau de code a été ajouté à la page ?
+
+*Indice : `morceau` est `NULL` quand rien n'a été ajouté. On teste ça avec `IS NOT NULL`.*
+
+**13.** Qu'est-ce que cette personne a emprunté d'autre ?
+
+**14.** Quelle salle a-t-elle réservée, et quand ?
+</details>
+
+## Acte 4 : la personne qui se souvient
+
+<details><summary>À ouvrir seulement après l'étape 14</summary>
+
+**15.** Qui parle des notes du test avant qu'elles soient enregistrées ?
 
 *Indice : `WHERE` peut comparer deux colonnes, et `LIKE '%mot%'` cherche un mot dans un texte.*
 
-**12.** Qui paie une boisson pour quelqu'un d'autre, avant même que l'autre arrive ?
+**16.** Qui paie une boisson pour quelqu'un d'autre ? Repense au détail de l'étape 3.
 
 *Indice : il faut joindre `personne` deux fois, une fois pour la personne qui paie et une fois pour celle qui boit.*
 
-**13.** Quelle erreur reste-t-il sur la page de Balisier le mardi 6, et quelle ligne la corrige ?
+**17.** Quels morceaux de code ont été ajoutés à la page, dans l'ordre, et par qui ? Mets-les bout à bout : que fait cette ligne ?
 
-### Et mercredi ?
+### Ta réponse finale
 
-<details><summary>À ouvrir quand tu as la ligne de l'étape 13</summary>
+Donne le nom de la personne, sa raison, les étapes de son plan dans l'ordre et la ligne de code complète.
 
-Tu donnes la ligne à Balisier. La div est enfin centrée. Il ne relance pas la sauvegarde, il ferme la session de Planchoud et il rentre chez lui.
+<details><summary>La fin, à ouvrir quand tu as ta réponse</summary>
 
-Le lendemain, c'est mercredi. Balisier offre le café à toute l'école.
+Balisier voulait montrer une page parfaite à son cours de HTML. Il lui manquait une seule chose : une div centrée. Il a donc refusé que mercredi arrive. Chaque soir, il restaurait la sauvegarde du matin avec la session que Planchoud avait oublié de fermer.
+
+Il lui a fallu 36 mardis. Le dernier soir, la div est enfin centrée, et il laisse passer minuit.
+
+Mercredi, il offre le café à toute l'école et montre sa page à tout le monde. Puis il l'ouvre sur son téléphone.
+
+La div n'est plus centrée.
 </details>
 </details>
