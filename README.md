@@ -5,7 +5,7 @@
 | Fichier | Pour qui |
 |---|---|
 | `jour_sans_fin.sql` | Crée la base (contient la solution, à ne pas lire avant de jouer) |
-| `enquete.md` | L'énoncé à donner aux joueurs, en 17 étapes |
+| `enquete.md` | L'énoncé à donner aux joueurs, en 18 étapes |
 | `corrige.sql` | Les réponses, pour nous |
 | `index.html` | Le site qui présente l'enquête aux joueurs, sans la solution |
 
@@ -34,7 +34,7 @@ Le script suit cet ordre :
 2. **Remplir ce qui ne change jamais** avec `INSERT` : les personnes, les salles, les comptes et les postes.
 3. **Écrire le mardi 1**, la journée normale, avec `INSERT`.
 4. **Copier le mardi 1** sur les mardis 2 à 36 avec `INSERT ... SELECT`. Personne n'écrit 36 journées à la main.
-5. **Changer 18 mardis**, un bloc par mardi. `[PLAN]` marque ce que fait le coupable et `[FAUSSE PISTE]` ce qui trompe le joueur.
+5. **Changer 21 mardis**, un bloc par mardi. `[PLAN]` marque ce que fait le coupable, `[FAUSSE PISTE]` ce qui trompe le joueur et `[ALIBI]` ce qui innocente quelqu'un.
 6. **Ajouter la page web** et ses erreurs, mardi par mardi.
 
 Les tables sont reliées par des numéros. `badge.personne_id = 5` veut dire « la personne n° 5 », et une jointure retrouve son nom.

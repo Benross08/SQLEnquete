@@ -48,7 +48,7 @@ SELECT s.nom AS salle, COUNT(*) AS nb_badges
 FROM badge b
 JOIN personne p ON p.id = b.personne_id
 JOIN salle s ON s.id = b.salle_id
-WHERE p.nom = 'Verrouz'
+WHERE p.nom = 'Verrouz' AND s.type = 'serveur'
 GROUP BY s.nom;
 
 -- Étape 5b : le mardi 21, le lecteur de badge de A14 est en panne.
@@ -78,7 +78,7 @@ JOIN salle s ON s.id = b.salle_id
 WHERE s.nom = 'Entrée' AND p.nom = 'Planchoud' AND b.sens = 'sortie'
 GROUP BY p.nom, b.heure;
 
--- Étape 8 : la salle B12, du mardi 1 au mardi 35.
+-- Étape 8a : la salle B12, du mardi 1 au mardi 35.
 SELECT js.numero_mardi, po.nom AS poste, s.nom AS salle
 FROM journal_serveur js
 JOIN poste po ON po.id = js.poste_id
@@ -86,8 +86,17 @@ JOIN salle s ON s.id = po.salle_id
 WHERE js.heure = '23:59'
 ORDER BY js.numero_mardi;
 
--- Étape 9 : Planchoud et Balisier, 36 fois chacun.
--- Planchoud est innocent, il reste un suspect.
+-- Étape 8b : une ouverture de session à 11:05, jamais de fermeture.
+-- Planchoud a oublié de fermer sa session, n'importe qui peut l'utiliser.
+SELECT js.heure, c.nom AS compte, js.action
+FROM journal_serveur js
+JOIN compte c ON c.id = js.compte_id
+JOIN poste po ON po.id = js.poste_id
+WHERE po.nom = 'PC-17' AND js.numero_mardi = 1
+ORDER BY js.heure;
+
+-- Étape 9 : cinq personnes, 36 fois chacune. Sans Planchoud, il reste
+-- quatre suspects : Balisier, Jointet, Neuronaz et Sprintz.
 SELECT p.nom, COUNT(*) AS nb_passages
 FROM journee j
 JOIN personne p ON p.id = j.personne_id
@@ -148,10 +157,30 @@ JOIN personne pa ON pa.id = a.acheteur_id
 JOIN personne pb ON pb.id = a.beneficiaire_id
 WHERE a.acheteur_id <> a.beneficiaire_id;
 
--- Étape 17 : display: block; width: 50%; margin: 0 auto;
+-- Étape 17 : huit noms sur neuf. Il manque Balisier : il n'est jamais
+-- parti avant une restauration. Jointet, Neuronaz et Sprintz sont partis
+-- une fois, et la sauvegarde a été restaurée sans eux.
+SELECT p.nom, COUNT(*) AS nb_sorties
+FROM badge b
+JOIN personne p ON p.id = b.personne_id
+JOIN salle s ON s.id = b.salle_id
+JOIN journal_serveur js ON js.numero_mardi = b.numero_mardi
+WHERE s.nom = 'Entrée' AND js.heure = '23:59'
+GROUP BY p.nom
+ORDER BY nb_sorties;
+
+-- Étape 18a : display: block; width: 50%; margin: 0 auto;
 SELECT v.numero_mardi, v.morceau, p.prenom, p.nom
 FROM version v
 JOIN pret pr ON pr.objet = v.support
 JOIN personne p ON p.id = pr.personne_id
 WHERE v.morceau IS NOT NULL
+ORDER BY v.numero_mardi;
+
+-- Étape 18b : il a tous les morceaux, mais il les mélange. Six essais
+-- ratés, du mardi 30 au mardi 35, puis le bon le mardi 36.
+SELECT v.numero_mardi, e.description
+FROM version v
+JOIN erreur e ON e.version_id = v.id
+WHERE v.numero_mardi >= 30
 ORDER BY v.numero_mardi;

@@ -21,7 +21,7 @@ Un conseil : aucun mardi ne donne la réponse à lui seul. Il faut les croiser.
 | `cours` | Les cours donnés, avec leur heure de fin réelle |
 | `presence` | Les profs qui assistent au cours ou au pitch de quelqu'un d'autre |
 | `achat` | Les boissons et les repas : qui paie et pour qui |
-| `badge` | Les badges des salles serveur, et de l'entrée dès 16:50 |
+| `badge` | Les badges des salles serveur et de la sortie de l'école. Après 18:00, on sort sans badge : rien n'est noté |
 | `incident` | Les pannes et les problèmes |
 | `reservation` | Les salles réservées |
 | `pret` | Le matériel et les livres empruntés |
@@ -68,15 +68,17 @@ Il y a deux salles dans cette histoire : celle du badge et celle de l'incident. 
 
 **7.** À quelle heure cette personne quitte-t-elle l'école, et combien de fois à cette heure ? Est-ce que ça colle ?
 
-**8.** Dans quelle salle se trouve le poste qui lance la restauration ?
+**8.** Dans quelle salle se trouve le poste qui lance la restauration ? Lis aussi le journal de ce poste sur une journée : quelque chose manque.
 
-**9.** Qui passe dans cette salle pendant la journée, et combien de fois ?
+**9.** Qui passe dans cette salle pendant la journée, et combien de fois ? Combien de suspects reste-t-il ?
 
 ## Acte 3 : la page qui n'oublie rien
 
 <details><summary>À ouvrir seulement après l'étape 9</summary>
 
 **10.** Une page web survit à la boucle. Combien d'erreurs a-t-elle chaque mardi, et où est-elle enregistrée ?
+
+*Indice : `JOIN` ne garde que les mardis qui ont au moins une erreur. Compte tes lignes : si un mardi manque, qu'est-ce que ça veut dire ?*
 
 **11.** Qui a emprunté cet objet ?
 
@@ -101,7 +103,13 @@ Il y a deux salles dans cette histoire : celle du badge et celle de l'incident. 
 
 *Indice : il faut joindre `personne` deux fois, une fois pour la personne qui paie et une fois pour celle qui boit.*
 
-**17.** Quels morceaux de code ont été ajoutés à la page, dans l'ordre, et par qui ? Mets-les bout à bout : que fait cette ligne ?
+**17.** Les soirs où la sauvegarde est restaurée, combien de fois chaque personne a-t-elle badgé pour sortir de l'école ? Un nom manque : lequel ?
+
+*Indice : joins `badge` et `journal_serveur` sur le même mardi. Quelqu'un qui est déjà parti ne peut pas lancer la restauration.*
+
+**18.** Quels morceaux de code ont été ajoutés à la page, dans l'ordre, et par qui ? Mets-les bout à bout : que fait cette ligne ? Et pourquoi la page n'est-elle réparée que le mardi 36 ?
+
+*Indice : aucune colonne ne donne le nom. Pars de l'endroit où la page est enregistrée, comme aux étapes 10 et 11. Pour le retard, lis les erreurs à partir du mardi 30.*
 
 ### Ta réponse finale
 
@@ -111,7 +119,7 @@ Donne le nom de la personne, sa raison, les étapes de son plan dans l'ordre et 
 
 Balisier voulait montrer une page parfaite à son cours de HTML. Il lui manquait une seule chose : une div centrée. Il a donc refusé que mercredi arrive. Chaque soir, il restaurait la sauvegarde du matin avec la session que Planchoud avait oublié de fermer.
 
-Il lui a fallu 36 mardis. Le dernier soir, la div est enfin centrée, et il laisse passer minuit.
+Il lui a fallu 30 mardis pour trouver tous les morceaux de code, et six de plus pour les mettre dans le bon ordre. Le mardi 36, la div est enfin centrée. Il rentre chez lui et laisse passer minuit.
 
 Mercredi, il offre le café à toute l'école et montre sa page à tout le monde. Puis il l'ouvre sur son téléphone.
 
