@@ -1,88 +1,95 @@
 # Le jour sans fin
 
-Mardi 12 mai 2026, à l'ETML. Il pleut, il y a du papet vaudois à la cafétéria et l'imprimante est en panne. Comme hier. Et comme avant-hier.
+Mardi 12 mai 2026, à l'ETML. Balisier boit son café à 08:00, Verrouz badge en salle serveur et Tranquillet commence son cours. Comme hier. Et comme avant-hier.
 
-L'école revit le même mardi en boucle et personne ne s'en rend compte. La base de données, elle, a tout gardé. Chaque journée y est enregistrée, porte par porte et café par café.
+L'école revit le même mardi en boucle et personne ne s'en rend compte. La base de données, elle, a tout gardé.
 
-Quelqu'un se souvient de tout. **Compare les mardis, trouve cette personne et fais arriver mercredi.**
+Quelqu'un se souvient de tout. **Compare les mardis, trouve cette personne et découvre ce qu'il lui manque pour que mercredi arrive.**
+
+On cherche seulement dans la base, sans rien modifier. `SELECT`, `WHERE`, `JOIN`, `ORDER BY`, `COUNT` et `GROUP BY` suffisent.
 
 ## Les tables
 
 | Table | Contenu |
 |---|---|
 | `mardi` | Les mardis enregistrés |
-| `personne` | Les apprentis, les profs et le personnel |
-| `lieu` | Les salles, les ateliers et l'entrée |
-| `cours` | L'horaire de chaque classe |
-| `passage` | Chaque badge présenté à une porte |
-| `achat` | Les achats à la cafétéria |
+| `personne` | Les personnes de l'école |
+| `salle` | Les salles, la cantine et l'entrée |
+| `journee` | Qui fait quoi, où et à quelle heure |
+| `cours` | Les cours donnés, avec leur heure de fin réelle |
+| `achat` | Les boissons et les repas : qui paie et pour qui |
+| `badge` | Les badges des salles serveur, et de l'entrée dès 16:50 |
+| `incident` | Les pannes et les problèmes |
 | `reservation` | Les salles réservées |
-| `temoignage` | Ce que les gens ont raconté |
-| `journal` | Les messages des machines de l'école |
-| `tpi` | L'état des TPI à la fin de chaque mardi |
+| `compte` | Les comptes informatiques et leur propriétaire |
+| `poste` | Les ordinateurs et leur salle |
+| `journal_serveur` | Ce que chaque compte fait sur chaque poste |
+| `note` | L'heure où les notes d'un test sont enregistrées |
+| `devoir` | Les messages des profs à leurs élèves |
+| `page_web` | Les pages web des profs |
+| `erreur` | Les erreurs de chaque page web |
 
-Presque toutes les tables ont une colonne `numero_mardi`. C'est elle qui permet de comparer les journées.
+Une colonne en `_id` contient le numéro d'une ligne d'une autre table : `badge.salle_id` correspond à `salle.id`. Presque toutes les tables ont aussi un `numero_mardi`, qui permet de comparer les journées.
 
-## L'enquête
+## Acte 1 : des gens bizarres
 
-### 1. Quel jour on est ?
+**1.** Combien de mardis sont enregistrés pour chaque date ?
 
-Affiche les mardis. Combien y en a-t-il, et qu'ont-ils en commun ?
+**2.** Qui fait quoi, où et à quelle heure le mardi 1 ? C'est la journée normale.
 
-### 2. Une journée normale
-
-Déroule le mardi n° 1 dans l'ordre des heures : qui passe où ? Qui arrive en premier à l'école ?
-
-<details><summary>Indice</summary>
-
-`passage` contient des numéros. Il faut deux `JOIN` pour obtenir les noms des personnes et des lieux, puis un `ORDER BY`.
-</details>
-
-### 3. Un cours qui change
-
-L'horaire devrait être le même chaque mardi. Dans une branche, ce n'est pas le cas. Laquelle, quel mardi, et que raconte la personne concernée ?
+**3.** Un des mardis, Tranquillet achète son café plus tard. Pourquoi ?
 
 <details><summary>Indice</summary>
 
-`COUNT(DISTINCT prof_id)` compte les profs différents. Regroupe par classe et par heure, puis garde les groupes qui en ont plus d'un avec `HAVING`.
+Compare la fin de son cours et l'heure de son achat. Les deux tables doivent parler de la même personne **et** du même mardi.
 </details>
 
-### 4. Le badge impossible
-
-Un seul badge est entré dans le local serveur. À qui est-il ? Que faisait cette personne à ce moment-là ?
+**4.** Un des mardis, Patchoud reste plus longtemps en salle serveur. Pourquoi ?
 
 <details><summary>Indice</summary>
 
-Cherche ses achats du même mardi, puis son témoignage.
+Cherche un incident du même mardi, dans la même salle.
 </details>
 
-### 5. Ceux qui n'arrivent pas à la même heure
-
-Qui n'arrive pas à l'école à la même heure chaque mardi ? Il y a deux noms. Pour l'un des deux, il existe une bonne explication.
+**5.** Le mardi 4, Verrouz change de salle serveur. Pourquoi ?
 
 <details><summary>Indice</summary>
 
-Ne garde que les entrées par l'entrée principale, puis compte les heures différentes de chaque personne.
+Il y a deux salles dans cette histoire : celle du badge et celle de l'incident. Il faut donc joindre `salle` deux fois, avec deux alias.
 </details>
 
-### 6. Un café de trop
+## Acte 2 : le coupable idéal
 
-Compte les cafés de chaque personne, mardi par mardi. Qu'est-ce que tu remarques ?
+**6.** Chaque soir à 23:59, une sauvegarde est restaurée. Avec le compte de qui, et combien de fois ?
 
-### 7. Ce qui se passe à 23 h 58
+**7.** À quelle heure cette personne quitte-t-elle l'école, et combien de fois à cette heure ? Est-ce que ça colle ?
 
-Lis le journal des machines. Qu'est-ce qui relance la boucle ? À qui est ce poste, et qu'est-ce que cette personne gagne à revivre le même jour ?
+**8.** Dans quelle salle se trouve le poste qui lance la restauration ?
 
-### 8. Faire arriver mercredi
+**9.** Qui passe dans cette salle pendant la journée ?
 
-Tu sais qui, et tu sais pourquoi. Il manque une seule action pour arrêter la boucle au dernier mardi. Fais-la avec un `UPDATE`, puis vérifie :
+## Acte 3 : la personne qui se souvient
 
-```sql
-SELECT * FROM demain;
-```
+<details><summary>À ouvrir seulement après l'étape 9</summary>
 
-Fais attention au `WHERE`. En cas d'erreur, relance `jour_sans_fin.sql` pour recommencer.
+**10.** Combien d'erreurs a la page web de Balisier, mardi après mardi ? Compare avec l'autre page web de la base.
 
-### Bonus
+**11.** Qui parle des notes du test avant qu'elles soient enregistrées ?
 
-Le mardi 5, quelqu'un arrive en retard à son cours de 08:00 en salle B12. Qui, et à cause de quoi ?
+*Indice : `WHERE` peut comparer deux colonnes, et `LIKE '%mot%'` cherche un mot dans un texte.*
+
+**12.** Qui paie une boisson pour quelqu'un d'autre, avant même que l'autre arrive ?
+
+*Indice : il faut joindre `personne` deux fois, une fois pour la personne qui paie et une fois pour celle qui boit.*
+
+**13.** Quelle erreur reste-t-il sur la page de Balisier le mardi 6, et quelle ligne la corrige ?
+
+### Et mercredi ?
+
+<details><summary>À ouvrir quand tu as la ligne de l'étape 13</summary>
+
+Tu donnes la ligne à Balisier. La div est enfin centrée. Il ne relance pas la sauvegarde, il ferme la session de Planchoud et il rentre chez lui.
+
+Le lendemain, c'est mercredi. Balisier offre le café à toute l'école.
+</details>
+</details>
