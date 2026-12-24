@@ -151,6 +151,13 @@ section { border-top: 1px solid var(--trait); padding-block: clamp(48px, 7vw, 88
 .etapes > li::before { content: counter(etape); font: 400 72px/.75 var(--titre); color: var(--vert-sombre); }
 .etapes h3 { margin-bottom: 12px; }
 .etapes p:last-child { margin-bottom: 0; }
+.nom-conteneur { max-width: 420px; margin-bottom: 1.1em; }
+.nom-conteneur label { display: block; margin-bottom: 6px; }
+.nom-conteneur small { display: block; margin-top: 6px; font-size: 14px; }
+.conteneur { color: var(--ambre); font-weight: inherit; }
+.aide > :last-child { margin-bottom: 12px; }
+.aide ul { margin: 0; padding-left: 1.2em; max-width: 66ch; }
+.aide li { margin-bottom: 8px; }
 .commande { display: flex; align-items: stretch; margin: 0 0 1.1em; border: 1px solid var(--vert-sombre); background: var(--ecran); }
 .commande pre { flex: 1; margin: 0; padding: 13px 16px; overflow-x: auto; font: 15px/1.5 var(--code); color: var(--vert); }
 .commande button { flex: none; min-width: 96px; justify-content: center; border-width: 0 0 0 1px; border-color: var(--vert-sombre); font-size: 14px; }
@@ -352,20 +359,53 @@ footer p { margin: 0; }
       <ol class="etapes">
         <li><div>
           <h3>Télécharge la base</h3>
-          <p>Le fichier <code>jour_sans_fin.sql</code> crée toute la base. Il te faut aussi MySQL&nbsp;8.</p>
+          <p>Le fichier <code>jour_sans_fin.sql</code> crée toute la base. Garde-le dans ton dossier Téléchargements.</p>
           <a class="bouton" id="base" href="https://raw.githubusercontent.com/Benross08/SQLEnquete/main/jour_sans_fin.sql">Télécharger jour_sans_fin.sql</a>
           <p id="base-etat" role="status"></p>
         </div></li>
         <li><div>
-          <h3>Installe la base</h3>
-          <p>Dans MySQL Workbench, ouvre <code>jour_sans_fin.sql</code> avec <strong>File &gt; Open SQL Script</strong>, puis exécute tout le script avec l'éclair. Actualise ensuite la liste <strong>Schemas</strong>.</p>
-          <p>Ou depuis un terminal, dans le dossier du fichier (sous Windows, utilise l'invite de commandes, pas PowerShell)&nbsp;:</p>
-          <div class="commande"><pre tabindex="0" aria-label="Commande d'installation">mysql -u root -p --default-character-set=utf8mb4 &lt; jour_sans_fin.sql</pre><button type="button" class="copier">Copier</button></div>
+          <h3>Démarre MySQL dans Docker</h3>
+          <p>C'est le MySQL du cours. Lance Docker Desktop, puis ouvre PowerShell sous Windows, ou le Terminal sous Mac et Linux.</p>
+          <div class="nom-conteneur">
+            <label for="conteneur">Nom de ton conteneur MySQL</label>
+            <input id="conteneur" type="text" value="mysql" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="conteneur-aide">
+            <small id="conteneur-aide">Les commandes de cette page changent avec lui. Pour le trouver, tape <code>docker ps -a</code> et regarde la colonne <code>NAMES</code>.</small>
+          </div>
+          <div class="commande"><pre tabindex="0" aria-label="Démarrer le conteneur">docker start <b class="conteneur">mysql</b></pre><button type="button" class="copier">Copier</button></div>
+          <p>Attends quelques secondes, le temps que MySQL démarre.</p>
         </div></li>
         <li><div>
-          <h3>Vérifie que tout est là</h3>
-          <div class="commande"><pre tabindex="0" aria-label="Requête de vérification">SELECT * FROM jour_sans_fin.mardi;</pre><button type="button" class="copier">Copier</button></div>
-          <p>Tu dois voir 36&nbsp;lignes. Regarde bien la date.</p>
+          <h3>Importe la base</h3>
+          <p>Ces trois commandes vont dans le dossier Téléchargements, copient le fichier dans le conteneur et créent la base&nbsp;:</p>
+          <div class="commande"><pre tabindex="0" aria-label="Importer la base">cd ~/Downloads
+docker cp jour_sans_fin.sql <b class="conteneur">mysql</b>:/tmp/
+docker exec <b class="conteneur">mysql</b> mysql -uroot -proot --default-character-set=utf8mb4 -e "source /tmp/jour_sans_fin.sql"</pre><button type="button" class="copier">Copier</button></div>
+          <p>MySQL affiche un avertissement sur le mot de passe, c'est normal. Tu peux relancer ces commandes pour remettre la base à neuf.</p>
+        </div></li>
+        <li><div>
+          <h3>Ouvre la base</h3>
+          <div class="commande"><pre tabindex="0" aria-label="Ouvrir la base">docker exec -it -e LANG=C.UTF-8 <b class="conteneur">mysql</b> mysql -uroot -proot --default-character-set=utf8mb4 jour_sans_fin</pre><button type="button" class="copier">Copier</button></div>
+          <p>Le nom en orange est celui du conteneur. Le <code>mysql</code> qui suit est le programme à lancer dedans. Il faut donc les deux, même s'ils ont le même nom.</p>
+          <p>Tu arrives sur <code>mysql&gt;</code>. Vérifie que les 36&nbsp;mardis sont là&nbsp;:</p>
+          <div class="commande"><pre tabindex="0" aria-label="Requête de vérification">SELECT * FROM mardi;</pre><button type="button" class="copier">Copier</button></div>
+          <p>Tu dois voir 36&nbsp;lignes. Regarde bien la date. Termine toujours tes requêtes par un point-virgule, et tape <code>exit</code> pour quitter.</p>
+          <details class="aide"><summary>Ça ne marche pas</summary>
+            <ul>
+              <li><strong>No such container</strong>&nbsp;: le nom du conteneur n'est pas le bon. Change-le à l'étape&nbsp;2.</li>
+              <li><strong>executable file not found</strong>&nbsp;: il manque le programme <code>mysql</code> après le nom du conteneur.</li>
+              <li><strong>Can't connect to local MySQL server</strong>&nbsp;: MySQL démarre encore. Attends un peu, puis réessaie.</li>
+              <li><strong>Access denied for user 'root'</strong>&nbsp;: le mot de passe n'est pas <code>root</code>. Remplace le <code>root</code> de <code>-proot</code> par le tien.</li>
+              <li><strong>Docker refuse l'accès</strong>&nbsp;: ton compte Windows doit être dans le groupe <code>docker-users</code>. Demande à ton prof, puis ferme et rouvre ta session.</li>
+            </ul>
+          </details>
+          <details class="aide"><summary>Je n'ai pas ce conteneur</summary>
+            <p>Crée-le avec cette commande, puis reprends à l'étape&nbsp;3 après une minute&nbsp;:</p>
+            <div class="commande"><pre tabindex="0" aria-label="Créer un conteneur MySQL">docker run --name <b class="conteneur">mysql</b> -e MYSQL_ROOT_PASSWORD=root -d mysql:8</pre><button type="button" class="copier">Copier</button></div>
+            <p>Si Docker répond que le nom est <strong>already in use</strong>, ton conteneur existe déjà. Ne le supprime pas, il peut contenir tes autres bases&nbsp;: reprends à l'étape&nbsp;2.</p>
+          </details>
+          <details class="aide"><summary>Je préfère MySQL Workbench</summary>
+            <p>Ouvre <code>jour_sans_fin.sql</code> avec <strong>File &gt; Open SQL Script</strong>, puis exécute tout le script avec l'éclair. Actualise ensuite la liste <strong>Schemas</strong>. Avant tes requêtes, exécute <code>USE jour_sans_fin;</code>.</p>
+          </details>
         </div></li>
         <li><div>
           <h3>Réponds à la première question</h3>
@@ -408,7 +448,7 @@ footer p { margin: 0; }
     <div class="cadre">
       <h2>Les 18 questions</h2>
       <p>Prends-les dans l'ordre&nbsp;: chaque réponse aide à trouver la suivante. Si tu bloques, ouvre l'indice.</p>
-      <p>Écris ta requête sous la question, lance-la dans MySQL Workbench, puis donne ce que tu as trouvé. Les mots de jointure, comme <code class="jointure">JOIN</code> et <code class="jointure">ON</code>, sont en orange.</p>
+      <p>Écris ta requête sous la question, copie-la dans MySQL, puis donne ce que tu as trouvé. Les mots de jointure, comme <code class="jointure">JOIN</code> et <code class="jointure">ON</code>, sont en orange.</p>
       <p>Tes requêtes, tes réponses et tes notes restent dans ce navigateur. Tu les retrouves en revenant sur la page.</p>
       <div class="progression">
         <p id="progres" role="status">0 question réussie sur 18</p>
@@ -794,6 +834,21 @@ footer p { margin: 0; }
   calme.addEventListener('change', demarrer);
   bouton.hidden = false;
   demarrer();
+
+  // Le nom du conteneur est écrit une seule fois et repris dans toutes les commandes.
+  const conteneur = document.getElementById('conteneur');
+  function nommerConteneur() {
+    // Docker accepte seulement ces caractères dans un nom.
+    const nom = conteneur.value.replace(/[^\w.-]/g, '') || 'mysql';
+    for (const b of document.querySelectorAll('.conteneur')) b.textContent = nom;
+    return nom;
+  }
+  conteneur.addEventListener('input', () => {
+    const nom = nommerConteneur();
+    try { localStorage.setItem('jour-sans-fin-conteneur', nom); } catch { /* Stockage refusé. */ }
+  });
+  try { conteneur.value = localStorage.getItem('jour-sans-fin-conteneur') ?? conteneur.value; } catch { /* Stockage refusé. */ }
+  nommerConteneur();
 
   for (const b of document.querySelectorAll('.copier')) {
     b.addEventListener('click', async () => {

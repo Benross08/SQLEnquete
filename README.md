@@ -12,18 +12,25 @@
 
 ## Installer la base
 
-Il faut MySQL 8. Dans MySQL Workbench :
-
-1. Ouvre `jour_sans_fin.sql` avec **File > Open SQL Script**.
-2. Exécute tout le script avec l'éclair.
-3. Actualise la liste **Schemas** : `jour_sans_fin` apparaît.
-4. Teste avec `SELECT * FROM jour_sans_fin.mardi;`. Tu dois voir 36 lignes.
-
-En ligne de commande :
+Avec le MySQL du cours dans Docker (ici, le conteneur s'appelle `mysql`), depuis le dossier du fichier. Ces commandes marchent aussi dans PowerShell :
 
 ```bash
-mysql -u root -p --default-character-set=utf8mb4 < jour_sans_fin.sql
+docker start mysql
+docker cp jour_sans_fin.sql mysql:/tmp/
+docker exec mysql mysql -uroot -proot --default-character-set=utf8mb4 -e "source /tmp/jour_sans_fin.sql"
 ```
+
+Pour ouvrir la base :
+
+```bash
+docker exec -it -e LANG=C.UTF-8 mysql mysql -uroot -proot --default-character-set=utf8mb4 jour_sans_fin
+```
+
+Le premier `mysql` est le nom du conteneur, le deuxième est le programme à lancer dedans.
+
+`SELECT * FROM mardi;` doit donner 36 lignes.
+
+Avec MySQL Workbench : ouvre `jour_sans_fin.sql` avec **File > Open SQL Script**, exécute tout avec l'éclair, puis actualise la liste **Schemas**.
 
 Le script supprime et recrée la base `jour_sans_fin`. On peut donc le relancer autant de fois qu'on veut.
 
