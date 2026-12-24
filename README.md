@@ -8,6 +8,7 @@
 | `enquete.md` | L'énoncé à donner aux joueurs, en 18 étapes |
 | `corrige.sql` | Les réponses, pour nous |
 | `index.html` | Le site qui présente l'enquête aux joueurs, sans la solution |
+| `version-groupe.7z` | Une archive protégée par mot de passe, pour notre groupe |
 
 ## Installer la base
 
