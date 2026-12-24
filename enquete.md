@@ -1,14 +1,16 @@
 # Le jour sans fin
 
-Mercredi matin, à l'ETML. Tout le monde croit que hier, c'était mardi. Un mardi banal : du café, un patch, un cours sur les VLAN.
+**Qui es-tu ?** Tu es apprenti informaticien à l'ETML. Nous sommes mercredi matin.
 
-Mais en ouvrant la base de données de l'école, tu découvres que ce mardi y est enregistré **36 fois**. L'école l'a revécu en boucle pendant l'équivalent d'une année scolaire, et personne ne s'en souvient.
+**Que s'est-il passé ?** Toute l'école a revécu la journée d'hier, mardi, **36 fois de suite**. Chaque soir, au lieu de passer à mercredi, le même mardi recommençait. Ce matin, mercredi est enfin arrivé et personne ne se souvient de rien. Une seule personne sait tout, car c'est elle qui a provoqué la boucle.
 
-Sauf une personne. **Trouve qui a provoqué la boucle, pourquoi, et comment elle s'est arrêtée.**
+**Qu'as-tu pour enquêter ?** La base de données de l'école, `jour_sans_fin`. Elle a gardé la trace des 36 mardis : les cours, les cafés achetés, les passages de badge, les pannes, les salles réservées et le matériel emprunté.
 
-On cherche seulement dans la base, sans rien modifier. `SELECT`, `WHERE`, `JOIN`, `ORDER BY`, `COUNT` et `GROUP BY` suffisent.
+**Comment trouver ?** Le mardi 1 est la journée normale. Les autres mardis lui ressemblent, mais parfois un détail change : quelqu'un arrive plus tard ou va dans une autre salle. Ces différences sont tes indices. Certaines sont de fausses pistes.
 
-Un conseil : aucun mardi ne donne la réponse à lui seul. Il faut les croiser.
+**Ta mission :** réponds aux 18 questions avec des requêtes SQL, sans jamais modifier la base. À la fin, tu dois pouvoir dire **qui** a provoqué la boucle, **pourquoi**, et **comment** elle s'est arrêtée.
+
+`SELECT`, `WHERE`, `JOIN`, `ORDER BY`, `COUNT` et `GROUP BY` suffisent. Aucun mardi ne donne la réponse à lui seul : il faut les croiser.
 
 ## Les tables
 
