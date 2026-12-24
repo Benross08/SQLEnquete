@@ -7,6 +7,7 @@
 | `jour_sans_fin.sql` | Crée la base (contient la solution, à ne pas lire avant de jouer) |
 | `enquete.md` | L'énoncé à donner aux joueurs, en 18 étapes |
 | `corrige.sql` | Les réponses, pour nous |
+| `reponses-prof.md` | Les réponses à taper sur le site, pour que le prof teste vite (à retirer avant la version finale) |
 | `index.html` | Le site des joueurs : histoire, installation et 18 questions à corriger en direct. La fin y est chiffrée |
 | `version-groupe.7z` | Une archive protégée par mot de passe, pour notre groupe |
 
