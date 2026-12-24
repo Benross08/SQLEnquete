@@ -7,7 +7,7 @@
 | `jour_sans_fin.sql` | Crée la base (contient la solution, à ne pas lire avant de jouer) |
 | `enquete.md` | L'énoncé à donner aux joueurs, en 18 étapes |
 | `corrige.sql` | Les réponses, pour nous |
-| `index.html` | Le site qui présente l'enquête aux joueurs, sans la solution |
+| `index.html` | Le site des joueurs : histoire, installation et 18 questions. La fin y est chiffrée |
 
 ## Installer la base
 

@@ -139,6 +139,7 @@ section { border-top: 1px solid var(--trait); padding-block: clamp(48px, 7vw, 88
 .histoire h3 { margin-bottom: 8px; }
 .histoire p { margin-bottom: 1.6em; }
 .actes { list-style: none; margin: 24px 0 0; padding: 0; }
+.actes a { text-decoration: none; }
 .actes li { padding-block: 14px; border-top: 1px dashed var(--trait); }
 .actes div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; column-gap: 16px; }
 .blocs { color: var(--vert-sombre); font-family: var(--code); letter-spacing: .18em; }
@@ -154,6 +155,7 @@ section { border-top: 1px solid var(--trait); padding-block: clamp(48px, 7vw, 88
 .commande pre { flex: 1; margin: 0; padding: 13px 16px; overflow-x: auto; font: 15px/1.5 var(--code); color: var(--vert); }
 .commande button { flex: none; min-width: 96px; justify-content: center; border-width: 0 0 0 1px; border-color: var(--vert-sombre); font-size: 14px; }
 code { font-family: var(--code); color: var(--vert); overflow-wrap: anywhere; }
+#base-etat:not(:empty) { margin-top: 14px; }
 .alerte { border: 2px solid var(--ambre); color: var(--ambre); padding: 18px 20px; margin: 0 0 32px; max-width: none; }
 .alerte strong, .alerte code { color: inherit; }
 
@@ -162,6 +164,33 @@ code { font-family: var(--code); color: var(--vert); overflow-wrap: anywhere; }
 .tables div { display: grid; grid-template-columns: 17ch minmax(0, 1fr); gap: 12px; padding-block: 11px; border-top: 1px dashed var(--trait); }
 .tables dt { font-family: var(--code); color: var(--vert); font-weight: 700; }
 .tables dd { margin: 0; font-size: 15px; line-height: 1.5; }
+
+/* Questions */
+#questions article { padding-block: 32px 8px; }
+#questions h3 { font-size: clamp(32px, 4vw, 42px); }
+.liste-questions { list-style: none; margin: 20px 0 0; padding: 0; }
+.liste-questions > li { counter-increment: question; position: relative; padding: 20px 0 20px 84px; border-top: 1px dashed var(--trait); }
+.liste-questions > li::before { content: counter(question); position: absolute; left: 0; top: 24px; font: 400 48px/.75 var(--titre); color: var(--vert-sombre); }
+.liste-questions p { margin: 0; }
+summary { display: inline-flex; align-items: center; gap: 1ch; min-height: 44px; color: var(--vert); font-family: var(--code); cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "[+]" / ""; }
+details[open] > summary::before { content: "[-]" / ""; }
+summary:hover { background: var(--vert); color: var(--noir); }
+.indice { margin-top: 6px; }
+.acte-cache { margin-top: 16px; }
+.acte-cache > summary { min-height: 48px; padding: 8px 18px; border: 2px solid var(--ambre); color: var(--ambre); font-weight: 700; }
+.acte-cache > summary:hover { background: var(--ambre); color: var(--noir); }
+
+/* Réponse finale */
+#reponse { margin-top: 32px; padding: clamp(20px, 3vw, 32px); border: 2px solid var(--vert-sombre); background: var(--ecran); }
+#reponse h3 { margin-bottom: 12px; }
+.champs { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 14px 20px; align-items: center; margin-bottom: 20px; }
+select, input { width: 100%; min-height: 48px; padding: 8px 12px; border: 1px solid var(--vert-sombre); border-radius: 0; background: var(--noir); color: var(--vert); font: 16px/1.4 var(--code); }
+#fin:not(:empty) { margin-top: 24px; }
+#fin p:last-child { margin-bottom: 0; }
+#fin.erreur { color: var(--ambre); }
+#fin.ouverte p:last-child { font: 400 clamp(30px, 3.6vw, 40px)/1.08 var(--titre); color: var(--ambre); }
 
 footer { border-top: 1px solid var(--trait); padding-block: 32px 48px; }
 footer .cadre { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; }
@@ -174,6 +203,10 @@ footer p { margin: 0; }
 @media (max-width: 560px) {
   .etapes > li { grid-template-columns: 44px minmax(0, 1fr); }
   .etapes > li::before { font-size: 52px; }
+  .liste-questions > li { padding-left: 52px; }
+  .liste-questions > li::before { font-size: 40px; }
+  .champs { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .champs select { margin-bottom: 10px; }
   .commande { flex-direction: column; }
   .commande button { border-width: 1px 0 0; }
   .tables div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
@@ -193,6 +226,7 @@ footer p { margin: 0; }
       <a href="#histoire">Histoire</a>
       <a href="#commencer">Commencer</a>
       <a href="#tables">Tables</a>
+      <a href="#questions">Questions</a>
       <a href="https://github.com/Benross08/SQLEnquete">GitHub</a>
     </nav>
   </div>
@@ -250,10 +284,10 @@ footer p { margin: 0; }
         <p>Réponds aux 18&nbsp;questions avec des requêtes SQL, sans jamais modifier la base. À la fin, tu dois pouvoir dire <strong>qui</strong> a provoqué la boucle, <strong>pourquoi</strong>, et <strong>comment</strong> elle s'est arrêtée.</p>
         <p><code>SELECT</code>, <code>WHERE</code>, <code>JOIN</code>, <code>ORDER BY</code>, <code>COUNT</code> et <code>GROUP BY</code> suffisent.</p>
         <ol class="actes">
-          <li><h3>Des gens bizarres</h3><div><small>Acte 1, 5 questions</small><span class="blocs" aria-hidden="true">█████</span></div></li>
-          <li><h3>Le coupable idéal</h3><div><small>Acte 2, 4 questions</small><span class="blocs" aria-hidden="true">████</span></div></li>
-          <li><h3>La page qui n'oublie rien</h3><div><small>Acte 3, 5 questions</small><span class="blocs" aria-hidden="true">█████</span></div></li>
-          <li><h3>La personne qui se souvient</h3><div><small>Acte 4, 4 questions</small><span class="blocs" aria-hidden="true">████</span></div></li>
+          <li><h3><a href="#acte-1">Des gens bizarres</a></h3><div><small>Acte 1, 5 questions</small><span class="blocs" aria-hidden="true">█████</span></div></li>
+          <li><h3><a href="#acte-2">Le coupable idéal</a></h3><div><small>Acte 2, 4 questions</small><span class="blocs" aria-hidden="true">████</span></div></li>
+          <li><h3><a href="#acte-3">La page qui n'oublie rien</a></h3><div><small>Acte 3, 5 questions</small><span class="blocs" aria-hidden="true">█████</span></div></li>
+          <li><h3><a href="#acte-4">La personne qui se souvient</a></h3><div><small>Acte 4, 4 questions</small><span class="blocs" aria-hidden="true">████</span></div></li>
         </ol>
       </div>
     </div>
@@ -262,17 +296,18 @@ footer p { margin: 0; }
   <section id="commencer">
     <div class="cadre">
       <h2>Commencer l'enquête</h2>
-      <p class="alerte"><strong>Attention, solution à proximité.</strong> N'ouvre pas <code>corrige.sql</code>, et exécute <code>jour_sans_fin.sql</code> sans le lire&nbsp;: les deux fichiers révèlent la fin.</p>
+      <p class="alerte"><strong>Attention, solution à proximité.</strong> Exécute <code>jour_sans_fin.sql</code> sans le lire&nbsp;: le script révèle la fin. Sur GitHub, <code>corrige.sql</code> et <code>enquete.md</code> la révèlent aussi. Tout ce qu'il te faut est sur cette page.</p>
       <ol class="etapes">
         <li><div>
-          <h3>Télécharge les fichiers</h3>
-          <p>L'archive contient la base et l'énoncé. Décompresse-la où tu veux. Il te faut aussi MySQL&nbsp;8.</p>
-          <a class="bouton" href="https://github.com/Benross08/SQLEnquete/archive/refs/heads/main.zip">Télécharger l'archive ZIP</a>
+          <h3>Télécharge la base</h3>
+          <p>Le fichier <code>jour_sans_fin.sql</code> crée toute la base. Il te faut aussi MySQL&nbsp;8.</p>
+          <a class="bouton" id="base" href="https://raw.githubusercontent.com/Benross08/SQLEnquete/main/jour_sans_fin.sql">Télécharger jour_sans_fin.sql</a>
+          <p id="base-etat" role="status"></p>
         </div></li>
         <li><div>
           <h3>Installe la base</h3>
           <p>Dans MySQL Workbench, ouvre <code>jour_sans_fin.sql</code> avec <strong>File &gt; Open SQL Script</strong>, puis exécute tout le script avec l'éclair. Actualise ensuite la liste <strong>Schemas</strong>.</p>
-          <p>Ou depuis un terminal, dans le dossier décompressé (sous Windows, utilise l'invite de commandes, pas PowerShell)&nbsp;:</p>
+          <p>Ou depuis un terminal, dans le dossier du fichier (sous Windows, utilise l'invite de commandes, pas PowerShell)&nbsp;:</p>
           <div class="commande"><pre tabindex="0" aria-label="Commande d'installation">mysql -u root -p --default-character-set=utf8mb4 &lt; jour_sans_fin.sql</pre><button type="button" class="copier">Copier</button></div>
         </div></li>
         <li><div>
@@ -283,8 +318,8 @@ footer p { margin: 0; }
         <li><div>
           <h3>Réponds à la première question</h3>
           <p class="question" style="margin-top:0">Combien de mardis sont enregistrés pour chaque date&nbsp;?</p>
-          <p>La suite est dans l'énoncé. Les indices et les derniers actes y sont repliés&nbsp;: ouvre-les seulement quand tu y arrives.</p>
-          <a class="bouton plein" href="https://github.com/Benross08/SQLEnquete/blob/main/enquete.md">Ouvrir l'énoncé</a>
+          <p>Les 17&nbsp;autres t'attendent plus bas, avec des indices à ouvrir si tu bloques.</p>
+          <a class="bouton plein" href="#questions">Voir les questions</a>
         </div></li>
       </ol>
     </div>
@@ -314,6 +349,87 @@ footer p { margin: 0; }
         <div><dt>version</dt><dd>L'état d'une page web à la fin de chaque mardi</dd></div>
         <div><dt>erreur</dt><dd>Les erreurs qui restent dans chaque version</dd></div>
       </dl>
+    </div>
+  </section>
+
+  <section id="questions">
+    <div class="cadre">
+      <h2>Les 18 questions</h2>
+      <p>Prends-les dans l'ordre&nbsp;: chaque réponse aide à trouver la suivante. Si tu bloques, ouvre l'indice.</p>
+      <article id="acte-1">
+        <h3>Acte 1&nbsp;: des gens bizarres</h3>
+        <ol class="liste-questions" start="1" style="counter-reset: question 0">
+          <li><p>Combien de mardis sont enregistrés pour chaque date&nbsp;?</p></li>
+          <li><p>Qui fait quoi, où et à quelle heure le mardi 1&nbsp;? C'est la journée normale.</p></li>
+          <li><p>Combien de fois Tranquillet achète-t-il son café à chaque heure&nbsp;? Pourquoi change-t-il d'heure une fois&nbsp;? Compte bien&nbsp;: il y a un détail à garder pour plus tard.</p>
+            <details class="indice"><summary>Indice</summary><p>Compare la fin de son cours et l'heure de son achat. Les deux tables doivent parler de la même personne <strong>et</strong> du même mardi.</p></details></li>
+          <li><p>Un des mardis, Patchoud reste plus longtemps en salle serveur. Pourquoi&nbsp;?</p>
+            <details class="indice"><summary>Indice</summary><p>Cherche un incident du même mardi, dans la même salle.</p></details></li>
+          <li><p>Combien de fois Verrouz badge-t-il dans chaque salle serveur&nbsp;? Pourquoi change-t-il de salle un jour&nbsp;?</p>
+            <details class="indice"><summary>Indice</summary><p>Il y a deux salles dans cette histoire&nbsp;: celle du badge et celle de l'incident. Il faut donc joindre <code>salle</code> deux fois, avec deux alias.</p></details></li>
+        </ol>
+      </article>
+      <article id="acte-2">
+        <h3>Acte 2&nbsp;: le coupable idéal</h3>
+        <ol class="liste-questions" start="6" style="counter-reset: question 5">
+          <li><p>À 23:59, une sauvegarde est restaurée. Avec le compte de qui, et combien de fois&nbsp;? Est-ce que ça arrive tous les mardis&nbsp;?</p></li>
+          <li><p>À quelle heure cette personne quitte-t-elle l'école, et combien de fois à cette heure&nbsp;? Est-ce que ça colle&nbsp;?</p></li>
+          <li><p>Dans quelle salle se trouve le poste qui lance la restauration&nbsp;? Lis aussi le journal de ce poste sur une journée&nbsp;: quelque chose manque.</p></li>
+          <li><p>Qui passe dans cette salle pendant la journée, et combien de fois&nbsp;? Combien de suspects reste-t-il&nbsp;?</p></li>
+        </ol>
+      </article>
+      <article id="acte-3">
+        <h3>Acte 3&nbsp;: la page qui n'oublie rien</h3>
+        <details class="acte-cache"><summary>À ouvrir après la question 9</summary>
+        <ol class="liste-questions" start="10" style="counter-reset: question 9">
+          <li><p>Une page web survit à la boucle. Combien d'erreurs a-t-elle chaque mardi, et où est-elle enregistrée&nbsp;?</p>
+            <details class="indice"><summary>Indice</summary><p><code>JOIN</code> ne garde que les mardis qui ont au moins une erreur. Compte tes lignes&nbsp;: si un mardi manque, qu'est-ce que ça veut dire&nbsp;?</p></details></li>
+          <li><p>Qui a emprunté cet objet&nbsp;?</p></li>
+          <li><p>Qui assistait à un cours ou à un pitch les mardis où un morceau de code a été ajouté à la page&nbsp;?</p>
+            <details class="indice"><summary>Indice</summary><p><code>morceau</code> est <code>NULL</code> quand rien n'a été ajouté. On teste ça avec <code>IS NOT NULL</code>.</p></details></li>
+          <li><p>Qu'est-ce que cette personne a emprunté d'autre&nbsp;?</p></li>
+          <li><p>Quelle salle a-t-elle réservée, et quand&nbsp;?</p></li>
+        </ol>
+        </details>
+      </article>
+      <article id="acte-4">
+        <h3>Acte 4&nbsp;: la personne qui se souvient</h3>
+        <details class="acte-cache"><summary>À ouvrir après la question 14</summary>
+        <ol class="liste-questions" start="15" style="counter-reset: question 14">
+          <li><p>Qui parle des notes du test avant qu'elles soient enregistrées&nbsp;?</p>
+            <details class="indice"><summary>Indice</summary><p><code>WHERE</code> peut comparer deux colonnes, et <code>LIKE '%mot%'</code> cherche un mot dans un texte.</p></details></li>
+          <li><p>Qui paie une boisson pour quelqu'un d'autre&nbsp;? Repense au détail de la question 3.</p>
+            <details class="indice"><summary>Indice</summary><p>Il faut joindre <code>personne</code> deux fois, une fois pour la personne qui paie et une fois pour celle qui boit.</p></details></li>
+          <li><p>Les soirs où la sauvegarde est restaurée, combien de fois chaque personne a-t-elle badgé pour sortir de l'école&nbsp;? Un nom manque&nbsp;: lequel&nbsp;?</p>
+            <details class="indice"><summary>Indice</summary><p>Joins <code>badge</code> et <code>journal_serveur</code> sur le même mardi. Quelqu'un qui est déjà parti ne peut pas lancer la restauration.</p></details></li>
+          <li><p>Quels morceaux de code ont été ajoutés à la page, dans l'ordre, et par qui&nbsp;? Mets-les bout à bout&nbsp;: que fait cette ligne&nbsp;? Et pourquoi la page n'est-elle réparée que le mardi 36&nbsp;?</p>
+            <details class="indice"><summary>Indice</summary><p>Aucune colonne ne donne le nom. Pars de l'endroit où la page est enregistrée, comme aux questions 10 et 11. Pour le retard, lis les erreurs à partir du mardi 30.</p></details></li>
+        </ol>
+        <form id="reponse">
+          <h3>Ta réponse finale</h3>
+          <p>Note la raison de cette personne et les étapes de son plan, dans l'ordre. Donne ensuite son nom et la ligne de code complète pour ouvrir la fin.</p>
+          <div class="champs">
+            <label for="nom">Qui a provoqué la boucle&nbsp;?</label>
+            <select id="nom" required>
+              <option value="">Choisis un nom</option>
+              <option>Balisier</option>
+              <option>Jointet</option>
+              <option>Neuronaz</option>
+              <option>Patchoud</option>
+              <option>Planchoud</option>
+              <option>Sprintz</option>
+              <option>Tranquillet</option>
+              <option>Verrouz</option>
+              <option>Vlanier</option>
+            </select>
+            <label for="ligne-code">La ligne de code complète</label>
+            <input id="ligne-code" type="text" required autocomplete="off" autocapitalize="off" spellcheck="false">
+          </div>
+          <button type="submit">Ouvrir la fin</button>
+          <div id="fin" role="status"></div>
+        </form>
+        </details>
+      </article>
     </div>
   </section>
 </main>
@@ -434,6 +550,65 @@ footer p { margin: 0; }
       setTimeout(() => { b.textContent = 'Copier'; }, 2000);
     });
   }
+
+  // GitHub afficherait le script, donc la solution : on l'enregistre sans l'ouvrir.
+  document.getElementById('base').addEventListener('click', async (e) => {
+    e.preventDefault();
+    const etat = document.getElementById('base-etat');
+    etat.textContent = 'Téléchargement…';
+    try {
+      const reponse = await fetch(e.target.href);
+      if (!reponse.ok) throw new Error(reponse.status);
+      const lien = document.createElement('a');
+      lien.href = URL.createObjectURL(await reponse.blob());
+      lien.download = 'jour_sans_fin.sql';
+      lien.click();
+      setTimeout(() => URL.revokeObjectURL(lien.href), 10000);
+      etat.textContent = 'Fichier téléchargé. Regarde dans tes téléchargements.';
+    } catch {
+      etat.textContent = 'Le téléchargement n\'a pas marché. Vérifie ta connexion, puis réessaie.';
+    }
+  });
+
+  // La fin est chiffrée : la clé vient de la bonne réponse, qui n'est écrite nulle part ici.
+  const FIN = { sel: 'iI8bl6uDhEtN2fREz1Tcvg==', iv: 'kSofC7Lrkd8L0pMg', texte: '1E1NNNIegxzORtiwr/6e+O5Ol+jubVx3rfxW9Gsfh3K9qGFAniAkWo4Vqu5zUaSU97rtH7Y40+R1J1xN6qlt4VwmPOQcg4BA6GdCVlosOoS+mTV4leGxFFafJrzhQysly/aGmntlyPIbE1NGat6Jl6alqF3PirLoWVH+fXhUCdSO1QYciJ8McEcWro4ohq+JJpDepQYl9w1ElQj96IbgOIjpd5N+DZuTZG2s4FoQEVdvqDM9IbjbrzanFlP5Xnl+JwnGMzlXPzkK5zHxIg6Uo2GAjznLW9TnTjaOBDS/M3IjkPzOJeX3lAv8T0C8cKrEnGMJSgoDSFXe2VSaTYrUmosOgAOhGE+nPBi7W3H4EjCBmOvzXeMb9MbIgIL+NaeRPUjBNqqKEqUZASXnsb8GxIvRL2aF22fSj+qaElby/7mNTjRqE2r+cvDQqtwP/8L31I6yOA3349b7HeCrDmtcLKAjJtfjbc1w+GD7PTlIP8UgumuwHt+8uuHl4bz1P/4TR/tnDY6JwsUuBvrd57U6BYPYeIm7cACcgeXhJihjPgcZm1WCwtNRD2iSRCPC3pVKLinZnaZ2X35u4e2kW/RAgg/jWUZx2KVrrrWvIF0lHh5XAeRqP/eKXDeLikgIDHxM59D+LlOYgG67ui4v6LxOYaCbBdXcX32Ilu8UVyhUUYVytgTEp5v6cfyVq2UvoSCss6F4HkacdKVoTd5WF6yFoxKWnSOvsFGw682+fZW9Z3JM+ePMfK9eSQF/+acB5e/wREqcgoLTMvU/nOolCm2rW0ET4X75axhR5SdamVoBQvDN6WH1O20ddd1li+NJYw==' };
+  const octets = (base64) => Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+  const fin = document.getElementById('fin');
+
+  async function dechiffrer(reponse) {
+    const secret = await crypto.subtle.importKey('raw', new TextEncoder().encode(reponse), 'PBKDF2', false, ['deriveKey']);
+    const cle = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', hash: 'SHA-256', salt: octets(FIN.sel), iterations: 600000 },
+      secret, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    const clair = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: octets(FIN.iv) }, cle, octets(FIN.texte));
+    return new TextDecoder().decode(clair);
+  }
+
+  function ecrireFin(classe, texte) {
+    fin.className = classe;
+    fin.replaceChildren(...texte.split('\n').map((ligne) => {
+      const p = document.createElement('p');
+      p.textContent = ligne;
+      return p;
+    }));
+  }
+
+  document.getElementById('reponse').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!window.isSecureContext) {
+      ecrireFin('erreur', 'La fin ne peut s\'ouvrir que si l\'adresse de la page commence par https://.');
+      return;
+    }
+    // Les espaces, les majuscules et le dernier point-virgule ne comptent pas.
+    const nom = document.getElementById('nom').value;
+    const code = document.getElementById('ligne-code').value.toLowerCase().replace(/\s+/g, '').replace(/;+$/, '');
+    ecrireFin('', 'Vérification…');
+    try {
+      ecrireFin('ouverte', await dechiffrer(`${nom}|${code}`));
+    } catch {
+      ecrireFin('erreur', 'Ce n\'est pas ça. Vérifie le nom, et mets les morceaux de code bout à bout dans l\'ordre des mardis.');
+    }
+  });
 }
 </script>
 </body>
