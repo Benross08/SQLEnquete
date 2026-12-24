@@ -187,6 +187,41 @@ summary:hover { background: var(--vert); color: var(--noir); }
 .progression p { margin: 0; color: var(--vert); font-weight: 600; }
 .progression .blocs { letter-spacing: .06em; }
 .repondre { margin-top: 14px; max-width: 760px; }
+.requete { margin-bottom: 18px; }
+.requete label { display: block; margin-bottom: 6px; }
+.requete .copier { min-height: 44px; margin-top: 8px; padding-block: 6px; font-size: 14px; }
+
+/* L'éditeur : le texte coloré est affiché sous une zone de texte transparente.
+   Les deux doivent garder exactement la même police et les mêmes marges. */
+.editeur { display: grid; border: 1px solid var(--vert-sombre); background: var(--ecran); }
+.editeur pre, .editeur textarea {
+  grid-area: 1 / 1;
+  width: 100%;
+  min-height: calc(4.8em + 24px);
+  margin: 0;
+  padding: 12px 14px;
+  border: 0;
+  background: transparent;
+  font: 16px/1.6 var(--code);
+  font-variant-ligatures: none;
+  letter-spacing: normal;
+  tab-size: 4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+}
+.editeur pre { color: var(--texte); pointer-events: none; }
+.editeur textarea { height: 100%; resize: none; color: transparent; caret-color: var(--vert); }
+.editeur textarea::placeholder { color: var(--vert-sombre); opacity: 1; }
+.editeur .mot-cle { color: var(--vert); font-weight: 700; }
+.jointure { color: var(--ambre); font-weight: 700; }
+.editeur .fonction { color: var(--vert); }
+.editeur .valeur { color: #DCFFE4; }
+.editeur .commentaire { color: var(--vert-sombre); }
+@media (forced-colors: active) {
+  .editeur pre { visibility: hidden; }
+  .editeur textarea { color: CanvasText; }
+}
 .champ { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2px 20px; align-items: center; margin-bottom: 12px; }
 .champ small { grid-column: 2; font-size: 14px; }
 .champ input.juste { border-color: var(--vert); box-shadow: inset 6px 0 0 var(--vert); padding-left: 18px; }
@@ -373,7 +408,8 @@ footer p { margin: 0; }
     <div class="cadre">
       <h2>Les 18 questions</h2>
       <p>Prends-les dans l'ordre&nbsp;: chaque réponse aide à trouver la suivante. Si tu bloques, ouvre l'indice.</p>
-      <p>Tes réponses et tes notes restent dans ce navigateur. Tu les retrouves en revenant sur la page.</p>
+      <p>Écris ta requête sous la question, lance-la dans MySQL Workbench, puis donne ce que tu as trouvé. Les mots de jointure, comme <code class="jointure">JOIN</code> et <code class="jointure">ON</code>, sont en orange.</p>
+      <p>Tes requêtes, tes réponses et tes notes restent dans ce navigateur. Tu les retrouves en revenant sur la page.</p>
       <div class="progression">
         <p id="progres" role="status">0 question réussie sur 18</p>
         <span id="barre" class="blocs" aria-hidden="true">░░░░░░░░░░░░░░░░░░</span>
@@ -384,12 +420,22 @@ footer p { margin: 0; }
         <ol class="liste-questions" start="1" style="counter-reset: question 0">
           <li><p>Combien de mardis sont enregistrés pour chaque date&nbsp;?</p>
             <form class="repondre" id="q1" novalidate>
+              <div class="requete">
+                <label for="q1-sql">Ta requête SQL</label>
+                <div class="editeur"><pre aria-hidden="true"></pre><textarea id="q1-sql" rows="3" placeholder="Écris ou colle ta requête ici" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></div>
+                <button type="button" class="copier" data-cible="q1-sql">Copier</button>
+              </div>
               <div class="champ"><label for="q1-nombre">Nombre de mardis</label><input id="q1-nombre" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q1-nombre-aide"><small id="q1-nombre-aide">un nombre</small></div>
               <div class="verdict"><button type="submit">Vérifier</button><p role="status"></p></div>
             </form>
           </li>
           <li><p>Qui fait quoi, où et à quelle heure le mardi 1&nbsp;? C'est la journée normale.</p>
             <form class="repondre" id="q2" novalidate>
+              <div class="requete">
+                <label for="q2-sql">Ta requête SQL</label>
+                <div class="editeur"><pre aria-hidden="true"></pre><textarea id="q2-sql" rows="3" placeholder="Écris ou colle ta requête ici" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></div>
+                <button type="button" class="copier" data-cible="q2-sql">Copier</button>
+              </div>
               <div class="champ"><label for="q2-lignes">Nombre de lignes dans <code>journee</code> pour ce mardi</label><input id="q2-lignes" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q2-lignes-aide"><small id="q2-lignes-aide">un nombre</small></div>
               <div class="verdict"><button type="submit">Vérifier</button><p role="status"></p></div>
             </form>
@@ -397,6 +443,11 @@ footer p { margin: 0; }
           <li><p>Combien de fois Tranquillet achète-t-il son café à chaque heure&nbsp;? Pourquoi change-t-il d'heure une fois&nbsp;? Compte bien&nbsp;: il y a un détail à garder pour plus tard.</p>
             <details class="indice"><summary>Indice</summary><p>Compare la fin de son cours et l'heure de son achat. Les deux tables doivent parler de la même personne <strong>et</strong> du même mardi.</p></details>
             <form class="repondre" id="q3" novalidate>
+              <div class="requete">
+                <label for="q3-sql">Ta requête SQL</label>
+                <div class="editeur"><pre aria-hidden="true"></pre><textarea id="q3-sql" rows="3" placeholder="Écris ou colle ta requête ici" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></div>
+                <button type="button" class="copier" data-cible="q3-sql">Copier</button>
+              </div>
               <div class="champ"><label for="q3-cafes">Nombre de cafés à l'heure habituelle</label><input id="q3-cafes" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q3-cafes-aide"><small id="q3-cafes-aide">un nombre</small></div>
               <div class="champ"><label for="q3-mardi">Numéro du mardi différent</label><input id="q3-mardi" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q3-mardi-aide"><small id="q3-mardi-aide">un nombre</small></div>
               <div class="champ note"><label for="q3-note">Pourquoi change-t-il d'heure&nbsp;?</label><textarea id="q3-note" rows="2" aria-describedby="q3-note-aide"></textarea><small id="q3-note-aide">ta note, gardée mais pas corrigée</small></div>
@@ -406,6 +457,11 @@ footer p { margin: 0; }
           <li><p>Un des mardis, Patchoud reste plus longtemps en salle serveur. Pourquoi&nbsp;?</p>
             <details class="indice"><summary>Indice</summary><p>Cherche un incident du même mardi, dans la même salle.</p></details>
             <form class="repondre" id="q4" novalidate>
+              <div class="requete">
+                <label for="q4-sql">Ta requête SQL</label>
+                <div class="editeur"><pre aria-hidden="true"></pre><textarea id="q4-sql" rows="3" placeholder="Écris ou colle ta requête ici" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></div>
+                <button type="button" class="copier" data-cible="q4-sql">Copier</button>
+              </div>
               <div class="champ"><label for="q4-mardi">Numéro de ce mardi</label><input id="q4-mardi" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q4-mardi-aide"><small id="q4-mardi-aide">un nombre</small></div>
               <div class="champ note"><label for="q4-note">Pourquoi reste-t-il plus longtemps&nbsp;?</label><textarea id="q4-note" rows="2" aria-describedby="q4-note-aide"></textarea><small id="q4-note-aide">ta note, gardée mais pas corrigée</small></div>
               <div class="verdict"><button type="submit">Vérifier</button><p role="status"></p></div>
@@ -414,6 +470,11 @@ footer p { margin: 0; }
           <li><p>Combien de fois Verrouz badge-t-il dans chaque salle serveur&nbsp;? Pourquoi change-t-il de salle un jour&nbsp;?</p>
             <details class="indice"><summary>Indice</summary><p>Il y a deux salles dans cette histoire&nbsp;: celle du badge et celle de l'incident. Il faut donc joindre <code>salle</code> deux fois, avec deux alias.</p></details>
             <form class="repondre" id="q5" novalidate>
+              <div class="requete">
+                <label for="q5-sql">Ta requête SQL</label>
+                <div class="editeur"><pre aria-hidden="true"></pre><textarea id="q5-sql" rows="3" placeholder="Écris ou colle ta requête ici" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></div>
+                <button type="button" class="copier" data-cible="q5-sql">Copier</button>
+              </div>
               <div class="champ"><label for="q5-a14">Nombre de badges en A14</label><input id="q5-a14" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q5-a14-aide"><small id="q5-a14-aide">un nombre</small></div>
               <div class="champ"><label for="q5-a24">Nombre de badges en A24</label><input id="q5-a24" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q5-a24-aide"><small id="q5-a24-aide">un nombre</small></div>
               <div class="champ"><label for="q5-mardi">Numéro du mardi différent</label><input id="q5-mardi" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q5-mardi-aide"><small id="q5-mardi-aide">un nombre</small></div>
@@ -428,6 +489,11 @@ footer p { margin: 0; }
         <ol class="liste-questions" start="6" style="counter-reset: question 5">
           <li><p>À 23:59, une sauvegarde est restaurée. Avec le compte de qui, et combien de fois&nbsp;? Est-ce que ça arrive tous les mardis&nbsp;?</p>
             <form class="repondre" id="q6" novalidate>
+              <div class="requete">
+                <label for="q6-sql">Ta requête SQL</label>
+                <div class="editeur"><pre aria-hidden="true"></pre><textarea id="q6-sql" rows="3" placeholder="Écris ou colle ta requête ici" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></div>
+                <button type="button" class="copier" data-cible="q6-sql">Copier</button>
+              </div>
               <div class="champ"><label for="q6-nom">Propriétaire du compte</label><input id="q6-nom" type="text" data-type="mot" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q6-nom-aide"><small id="q6-nom-aide">un nom de famille</small></div>
               <div class="champ"><label for="q6-fois">Nombre de fois</label><input id="q6-fois" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q6-fois-aide"><small id="q6-fois-aide">un nombre</small></div>
               <div class="verdict"><button type="submit">Vérifier</button><p role="status"></p></div>
@@ -435,6 +501,11 @@ footer p { margin: 0; }
           </li>
           <li><p>À quelle heure cette personne quitte-t-elle l'école, et combien de fois à cette heure&nbsp;? Est-ce que ça colle&nbsp;?</p>
             <form class="repondre" id="q7" novalidate>
+              <div class="requete">
+                <label for="q7-sql">Ta requête SQL</label>
+                <div class="editeur"><pre aria-hidden="true"></pre><textarea id="q7-sql" rows="3" placeholder="Écris ou colle ta requête ici" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></div>
+                <button type="button" class="copier" data-cible="q7-sql">Copier</button>
+              </div>
               <div class="champ"><label for="q7-heure">Heure de sortie</label><input id="q7-heure" type="text" data-type="heure" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q7-heure-aide"><small id="q7-heure-aide">une heure, comme 08:00</small></div>
               <div class="champ"><label for="q7-fois">Nombre de fois à cette heure</label><input id="q7-fois" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q7-fois-aide"><small id="q7-fois-aide">un nombre</small></div>
               <div class="champ note"><label for="q7-note">Est-ce que ça colle&nbsp;?</label><textarea id="q7-note" rows="2" aria-describedby="q7-note-aide"></textarea><small id="q7-note-aide">ta note, gardée mais pas corrigée</small></div>
@@ -443,6 +514,11 @@ footer p { margin: 0; }
           </li>
           <li><p>Dans quelle salle se trouve le poste qui lance la restauration&nbsp;? Lis aussi le journal de ce poste sur une journée&nbsp;: quelque chose manque.</p>
             <form class="repondre" id="q8" novalidate>
+              <div class="requete">
+                <label for="q8-sql">Ta requête SQL</label>
+                <div class="editeur"><pre aria-hidden="true"></pre><textarea id="q8-sql" rows="3" placeholder="Écris ou colle ta requête ici" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></div>
+                <button type="button" class="copier" data-cible="q8-sql">Copier</button>
+              </div>
               <div class="champ"><label for="q8-salle">Salle du poste</label><input id="q8-salle" type="text" data-type="mot" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q8-salle-aide"><small id="q8-salle-aide">une salle, comme A01</small></div>
               <div class="champ note"><label for="q8-note">Qu'est-ce qui manque dans le journal&nbsp;?</label><textarea id="q8-note" rows="2" aria-describedby="q8-note-aide"></textarea><small id="q8-note-aide">ta note, gardée mais pas corrigée</small></div>
               <div class="verdict"><button type="submit">Vérifier</button><p role="status"></p></div>
@@ -450,6 +526,11 @@ footer p { margin: 0; }
           </li>
           <li><p>Qui passe dans cette salle pendant la journée, et combien de fois&nbsp;? Combien de suspects reste-t-il&nbsp;?</p>
             <form class="repondre" id="q9" novalidate>
+              <div class="requete">
+                <label for="q9-sql">Ta requête SQL</label>
+                <div class="editeur"><pre aria-hidden="true"></pre><textarea id="q9-sql" rows="3" placeholder="Écris ou colle ta requête ici" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></div>
+                <button type="button" class="copier" data-cible="q9-sql">Copier</button>
+              </div>
               <div class="champ"><label for="q9-fois">Nombre de passages de chaque personne</label><input id="q9-fois" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q9-fois-aide"><small id="q9-fois-aide">un nombre</small></div>
               <div class="champ"><label for="q9-suspects">Nombre de suspects qui restent</label><input id="q9-suspects" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q9-suspects-aide"><small id="q9-suspects-aide">un nombre</small></div>
               <div class="verdict"><button type="submit">Vérifier</button><p role="status"></p></div>
@@ -464,6 +545,11 @@ footer p { margin: 0; }
           <li><p>Une page web survit à la boucle. Combien d'erreurs a-t-elle chaque mardi, et où est-elle enregistrée&nbsp;?</p>
             <details class="indice"><summary>Indice</summary><p><code>JOIN</code> ne garde que les mardis qui ont au moins une erreur. Compte tes lignes&nbsp;: si un mardi manque, qu'est-ce que ça veut dire&nbsp;?</p></details>
             <form class="repondre" id="q10" novalidate>
+              <div class="requete">
+                <label for="q10-sql">Ta requête SQL</label>
+                <div class="editeur"><pre aria-hidden="true"></pre><textarea id="q10-sql" rows="3" placeholder="Écris ou colle ta requête ici" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></div>
+                <button type="button" class="copier" data-cible="q10-sql">Copier</button>
+              </div>
               <div class="champ"><label for="q10-erreurs">Nombre d'erreurs le mardi 1</label><input id="q10-erreurs" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q10-erreurs-aide"><small id="q10-erreurs-aide">un nombre</small></div>
               <div class="champ"><label for="q10-support">Où la page est enregistrée le mardi 35</label><input id="q10-support" type="text" data-type="mot" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q10-support-aide"><small id="q10-support-aide">comme dans la base</small></div>
               <div class="champ note"><label for="q10-note">Que veut dire le mardi qui manque&nbsp;?</label><textarea id="q10-note" rows="2" aria-describedby="q10-note-aide"></textarea><small id="q10-note-aide">ta note, gardée mais pas corrigée</small></div>
@@ -472,6 +558,11 @@ footer p { margin: 0; }
           </li>
           <li><p>Qui a emprunté cet objet&nbsp;?</p>
             <form class="repondre" id="q11" novalidate>
+              <div class="requete">
+                <label for="q11-sql">Ta requête SQL</label>
+                <div class="editeur"><pre aria-hidden="true"></pre><textarea id="q11-sql" rows="3" placeholder="Écris ou colle ta requête ici" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></div>
+                <button type="button" class="copier" data-cible="q11-sql">Copier</button>
+              </div>
               <div class="champ"><label for="q11-nom">Qui</label><input id="q11-nom" type="text" data-type="mot" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q11-nom-aide"><small id="q11-nom-aide">un nom de famille</small></div>
               <div class="verdict"><button type="submit">Vérifier</button><p role="status"></p></div>
             </form>
@@ -479,6 +570,11 @@ footer p { margin: 0; }
           <li><p>Qui assistait à un cours ou à un pitch les mardis où un morceau de code a été ajouté à la page&nbsp;?</p>
             <details class="indice"><summary>Indice</summary><p><code>morceau</code> est <code>NULL</code> quand rien n'a été ajouté. On teste ça avec <code>IS NOT NULL</code>.</p></details>
             <form class="repondre" id="q12" novalidate>
+              <div class="requete">
+                <label for="q12-sql">Ta requête SQL</label>
+                <div class="editeur"><pre aria-hidden="true"></pre><textarea id="q12-sql" rows="3" placeholder="Écris ou colle ta requête ici" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></div>
+                <button type="button" class="copier" data-cible="q12-sql">Copier</button>
+              </div>
               <div class="champ"><label for="q12-nom">Qui</label><input id="q12-nom" type="text" data-type="mot" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q12-nom-aide"><small id="q12-nom-aide">un nom de famille</small></div>
               <div class="champ"><label for="q12-mardis">Numéros des mardis</label><input id="q12-mardis" type="text" data-type="liste" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q12-mardis-aide"><small id="q12-mardis-aide">des nombres séparés par des virgules</small></div>
               <div class="verdict"><button type="submit">Vérifier</button><p role="status"></p></div>
@@ -486,12 +582,22 @@ footer p { margin: 0; }
           </li>
           <li><p>Qu'est-ce que cette personne a emprunté d'autre&nbsp;?</p>
             <form class="repondre" id="q13" novalidate>
+              <div class="requete">
+                <label for="q13-sql">Ta requête SQL</label>
+                <div class="editeur"><pre aria-hidden="true"></pre><textarea id="q13-sql" rows="3" placeholder="Écris ou colle ta requête ici" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></div>
+                <button type="button" class="copier" data-cible="q13-sql">Copier</button>
+              </div>
               <div class="champ"><label for="q13-objet">Autre objet</label><input id="q13-objet" type="text" data-type="mot" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q13-objet-aide"><small id="q13-objet-aide">comme dans la base</small></div>
               <div class="verdict"><button type="submit">Vérifier</button><p role="status"></p></div>
             </form>
           </li>
           <li><p>Quelle salle a-t-elle réservée, et quand&nbsp;?</p>
             <form class="repondre" id="q14" novalidate>
+              <div class="requete">
+                <label for="q14-sql">Ta requête SQL</label>
+                <div class="editeur"><pre aria-hidden="true"></pre><textarea id="q14-sql" rows="3" placeholder="Écris ou colle ta requête ici" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></div>
+                <button type="button" class="copier" data-cible="q14-sql">Copier</button>
+              </div>
               <div class="champ"><label for="q14-salle">Salle réservée</label><input id="q14-salle" type="text" data-type="mot" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q14-salle-aide"><small id="q14-salle-aide">une salle, comme A01</small></div>
               <div class="champ"><label for="q14-mardi">Numéro du mardi</label><input id="q14-mardi" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q14-mardi-aide"><small id="q14-mardi-aide">un nombre</small></div>
               <div class="champ"><label for="q14-heure">Heure de début</label><input id="q14-heure" type="text" data-type="heure" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q14-heure-aide"><small id="q14-heure-aide">une heure, comme 08:00</small></div>
@@ -508,6 +614,11 @@ footer p { margin: 0; }
           <li><p>Qui parle des notes du test avant qu'elles soient enregistrées&nbsp;?</p>
             <details class="indice"><summary>Indice</summary><p><code>WHERE</code> peut comparer deux colonnes, et <code>LIKE '%mot%'</code> cherche un mot dans un texte.</p></details>
             <form class="repondre" id="q15" novalidate>
+              <div class="requete">
+                <label for="q15-sql">Ta requête SQL</label>
+                <div class="editeur"><pre aria-hidden="true"></pre><textarea id="q15-sql" rows="3" placeholder="Écris ou colle ta requête ici" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></div>
+                <button type="button" class="copier" data-cible="q15-sql">Copier</button>
+              </div>
               <div class="champ"><label for="q15-nom">Qui</label><input id="q15-nom" type="text" data-type="mot" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q15-nom-aide"><small id="q15-nom-aide">un nom de famille</small></div>
               <div class="champ"><label for="q15-mardi">Numéro du mardi</label><input id="q15-mardi" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q15-mardi-aide"><small id="q15-mardi-aide">un nombre</small></div>
               <div class="verdict"><button type="submit">Vérifier</button><p role="status"></p></div>
@@ -516,6 +627,11 @@ footer p { margin: 0; }
           <li><p>Qui paie une boisson pour quelqu'un d'autre&nbsp;? Repense au détail de la question 3.</p>
             <details class="indice"><summary>Indice</summary><p>Il faut joindre <code>personne</code> deux fois, une fois pour la personne qui paie et une fois pour celle qui boit.</p></details>
             <form class="repondre" id="q16" novalidate>
+              <div class="requete">
+                <label for="q16-sql">Ta requête SQL</label>
+                <div class="editeur"><pre aria-hidden="true"></pre><textarea id="q16-sql" rows="3" placeholder="Écris ou colle ta requête ici" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></div>
+                <button type="button" class="copier" data-cible="q16-sql">Copier</button>
+              </div>
               <div class="champ"><label for="q16-nom">Qui paie</label><input id="q16-nom" type="text" data-type="mot" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q16-nom-aide"><small id="q16-nom-aide">un nom de famille</small></div>
               <div class="champ"><label for="q16-mardi">Numéro du mardi</label><input id="q16-mardi" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q16-mardi-aide"><small id="q16-mardi-aide">un nombre</small></div>
               <div class="verdict"><button type="submit">Vérifier</button><p role="status"></p></div>
@@ -524,6 +640,11 @@ footer p { margin: 0; }
           <li><p>Les soirs où la sauvegarde est restaurée, combien de fois chaque personne a-t-elle badgé pour sortir de l'école&nbsp;? Un nom manque&nbsp;: lequel&nbsp;?</p>
             <details class="indice"><summary>Indice</summary><p>Joins <code>badge</code> et <code>journal_serveur</code> sur le même mardi. Quelqu'un qui est déjà parti ne peut pas lancer la restauration.</p></details>
             <form class="repondre" id="q17" novalidate>
+              <div class="requete">
+                <label for="q17-sql">Ta requête SQL</label>
+                <div class="editeur"><pre aria-hidden="true"></pre><textarea id="q17-sql" rows="3" placeholder="Écris ou colle ta requête ici" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></div>
+                <button type="button" class="copier" data-cible="q17-sql">Copier</button>
+              </div>
               <div class="champ"><label for="q17-nom">Nom qui manque</label><input id="q17-nom" type="text" data-type="mot" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q17-nom-aide"><small id="q17-nom-aide">un nom de famille</small></div>
               <div class="verdict"><button type="submit">Vérifier</button><p role="status"></p></div>
             </form>
@@ -531,6 +652,11 @@ footer p { margin: 0; }
           <li><p>Quels morceaux de code ont été ajoutés à la page, dans l'ordre, et par qui&nbsp;? Mets-les bout à bout&nbsp;: que fait cette ligne&nbsp;? Et pourquoi la page n'est-elle réparée que le mardi 36&nbsp;?</p>
             <details class="indice"><summary>Indice</summary><p>Aucune colonne ne donne le nom. Pars de l'endroit où la page est enregistrée, comme aux questions 10 et 11. Pour le retard, lis les erreurs à partir du mardi 30.</p></details>
             <form class="repondre" id="q18" novalidate>
+              <div class="requete">
+                <label for="q18-sql">Ta requête SQL</label>
+                <div class="editeur"><pre aria-hidden="true"></pre><textarea id="q18-sql" rows="3" placeholder="Écris ou colle ta requête ici" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></div>
+                <button type="button" class="copier" data-cible="q18-sql">Copier</button>
+              </div>
               <div class="champ"><label for="q18-nom">Par qui</label><input id="q18-nom" type="text" data-type="mot" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q18-nom-aide"><small id="q18-nom-aide">un nom de famille</small></div>
               <div class="champ"><label for="q18-morceaux">Nombre de morceaux de code</label><input id="q18-morceaux" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q18-morceaux-aide"><small id="q18-morceaux-aide">un nombre</small></div>
               <div class="champ note"><label for="q18-note">Que fait la ligne, et pourquoi faut-il attendre le mardi 36&nbsp;?</label><textarea id="q18-note" rows="2" aria-describedby="q18-note-aide"></textarea><small id="q18-note-aide">ta note, gardée mais pas corrigée</small></div>
@@ -671,13 +797,14 @@ footer p { margin: 0; }
 
   for (const b of document.querySelectorAll('.copier')) {
     b.addEventListener('click', async () => {
-      const code = b.previousElementSibling;
+      const code = document.getElementById(b.dataset.cible) ?? b.previousElementSibling;
       try {
-        await navigator.clipboard.writeText(code.textContent);
+        await navigator.clipboard.writeText(code.value ?? code.textContent);
         b.textContent = 'Copié';
       } catch {
         // Copie refusée par le navigateur : on sélectionne le texte.
-        getSelection().selectAllChildren(code);
+        if (code.select) code.select();
+        else getSelection().selectAllChildren(code);
         b.textContent = 'Ctrl + C';
       }
       setTimeout(() => { b.textContent = 'Copier'; }, 2000);
@@ -759,7 +886,42 @@ footer p { margin: 0; }
     'q18-morceaux': 'yHHznPGzGlNy1rSn',
   };
 
-  // Réponses, notes et progression, gardées dans ce navigateur seulement.
+  // Couleurs du SQL, refaites à chaque frappe.
+  const JOINTURE = new Set('JOIN INNER LEFT RIGHT FULL OUTER CROSS NATURAL ON USING'.split(' '));
+  const MOTS_CLES = new Set(`SELECT DISTINCT FROM WHERE AND OR NOT IN IS NULL LIKE BETWEEN EXISTS AS GROUP BY
+    HAVING ORDER ASC DESC LIMIT OFFSET UNION ALL ANY CASE WHEN THEN ELSE END WITH USE SHOW TABLES DESCRIBE
+    TRUE FALSE`.split(/\s+/));
+  const FONCTIONS = new Set('COUNT SUM AVG MIN MAX CONCAT GROUP_CONCAT COALESCE IFNULL ROUND LENGTH UPPER LOWER'.split(' '));
+  // Dans l'ordre : commentaire, texte entre guillemets, nom entre accents graves, nombre, mot, reste.
+  const MORCEAU = /(--(?=\s|$).*|#.*|\/\*[\s\S]*?(?:\*\/|$))|('(?:[^'\\]|\\[\s\S]|'')*'?|"(?:[^"\\]|\\[\s\S]|"")*"?)|(`[^`]*`?)|(\b\d+(?:\.\d+)?\b)|([\p{L}_][\p{L}\p{N}_]*)|[\s\S]/gu;
+
+  function couleur([, commentaire, texte, , nombre, mot]) {
+    if (commentaire) return 'commentaire';
+    if (texte || nombre) return 'valeur';
+    const majuscules = mot?.toUpperCase();
+    if (JOINTURE.has(majuscules)) return 'jointure';
+    if (MOTS_CLES.has(majuscules)) return 'mot-cle';
+    if (FONCTIONS.has(majuscules)) return 'fonction';
+    return '';
+  }
+
+  function colorier(zone) {
+    const morceaux = [...zone.value.matchAll(MORCEAU)].map((m) => {
+      const classe = couleur(m);
+      if (!classe) return m[0];
+      const span = document.createElement('span');
+      span.className = classe;
+      span.textContent = m[0];
+      return span;
+    });
+    // Le caractère invisible garde la hauteur d'une dernière ligne vide.
+    zone.previousElementSibling.replaceChildren(...morceaux, '\u200b');
+  }
+
+  const editeurs = [...document.querySelectorAll('.editeur textarea')];
+  for (const zone of editeurs) zone.addEventListener('input', () => colorier(zone));
+
+  // Requêtes, réponses, notes et progression, gardées dans ce navigateur seulement.
   const CASIER = 'jour-sans-fin';
   const formulaires = [...document.querySelectorAll('.repondre')];
   const memorises = [...document.querySelectorAll('#questions input, #questions textarea, #questions select')];
@@ -857,6 +1019,7 @@ footer p { margin: 0; }
     }
     reussies.clear();
     for (const f of formulaires) verdict(f, '');
+    editeurs.forEach(colorier);
     document.getElementById('fin').replaceChildren();
     for (const d of document.querySelectorAll('#questions details')) d.open = false;
     montrerProgres();
@@ -878,6 +1041,7 @@ footer p { margin: 0; }
   } catch {
     // Rien à relire, ou stockage refusé.
   }
+  editeurs.forEach(colorier);
   montrerProgres();
 
   // La fin est chiffrée : la clé vient de la bonne réponse, qui n'est écrite nulle part ici.
