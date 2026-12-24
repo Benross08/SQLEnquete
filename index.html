@@ -182,11 +182,26 @@ summary:hover { background: var(--vert); color: var(--noir); }
 .acte-cache > summary { min-height: 48px; padding: 8px 18px; border: 2px solid var(--ambre); color: var(--ambre); font-weight: 700; }
 .acte-cache > summary:hover { background: var(--ambre); color: var(--noir); }
 
+/* Répondre */
+.progression { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 24px; }
+.progression p { margin: 0; color: var(--vert); font-weight: 600; }
+.progression .blocs { letter-spacing: .06em; }
+.repondre { margin-top: 14px; max-width: 760px; }
+.champ { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2px 20px; align-items: center; margin-bottom: 12px; }
+.champ small { grid-column: 2; font-size: 14px; }
+.champ input.juste { border-color: var(--vert); box-shadow: inset 6px 0 0 var(--vert); padding-left: 18px; }
+.champ input.faux { border-color: var(--ambre); color: var(--ambre); box-shadow: inset 6px 0 0 var(--ambre); padding-left: 18px; }
+.verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.verdict p:empty { display: none; }
+.verdict .erreur { color: var(--ambre); }
+.liste-questions > li.reussie::before { color: var(--vert); text-shadow: 0 0 14px rgb(51 255 102 / .6); }
+
 /* Réponse finale */
 #reponse { margin-top: 32px; padding: clamp(20px, 3vw, 32px); border: 2px solid var(--vert-sombre); background: var(--ecran); }
 #reponse h3 { margin-bottom: 12px; }
 .champs { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 14px 20px; align-items: center; margin-bottom: 20px; }
-select, input { width: 100%; min-height: 48px; padding: 8px 12px; border: 1px solid var(--vert-sombre); border-radius: 0; background: var(--noir); color: var(--vert); font: 16px/1.4 var(--code); }
+select, input, textarea { width: 100%; min-height: 48px; padding: 8px 12px; border: 1px solid var(--vert-sombre); border-radius: 0; background: var(--noir); color: var(--vert); font: 16px/1.4 var(--code); }
+textarea { display: block; resize: vertical; }
 #fin:not(:empty) { margin-top: 24px; }
 #fin p:last-child { margin-bottom: 0; }
 #fin.erreur { color: var(--ambre); }
@@ -205,6 +220,8 @@ footer p { margin: 0; }
   .etapes > li::before { font-size: 52px; }
   .liste-questions > li { padding-left: 52px; }
   .liste-questions > li::before { font-size: 40px; }
+  .champ { grid-template-columns: minmax(0, 1fr); }
+  .champ small { grid-column: 1; }
   .champs { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .champs select { margin-bottom: 10px; }
   .commande { flex-direction: column; }
@@ -356,26 +373,88 @@ footer p { margin: 0; }
     <div class="cadre">
       <h2>Les 18 questions</h2>
       <p>Prends-les dans l'ordre&nbsp;: chaque réponse aide à trouver la suivante. Si tu bloques, ouvre l'indice.</p>
+      <p>Tes réponses et tes notes restent dans ce navigateur. Tu les retrouves en revenant sur la page.</p>
+      <div class="progression">
+        <p id="progres" role="status">0 question réussie sur 18</p>
+        <span id="barre" class="blocs" aria-hidden="true">░░░░░░░░░░░░░░░░░░</span>
+        <button id="effacer" type="button">Tout recommencer</button>
+      </div>
       <article id="acte-1">
         <h3>Acte 1&nbsp;: des gens bizarres</h3>
         <ol class="liste-questions" start="1" style="counter-reset: question 0">
-          <li><p>Combien de mardis sont enregistrés pour chaque date&nbsp;?</p></li>
-          <li><p>Qui fait quoi, où et à quelle heure le mardi 1&nbsp;? C'est la journée normale.</p></li>
+          <li><p>Combien de mardis sont enregistrés pour chaque date&nbsp;?</p>
+            <form class="repondre" id="q1" novalidate>
+              <div class="champ"><label for="q1-nombre">Nombre de mardis</label><input id="q1-nombre" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q1-nombre-aide"><small id="q1-nombre-aide">un nombre</small></div>
+              <div class="verdict"><button type="submit">Vérifier</button><p role="status"></p></div>
+            </form>
+          </li>
+          <li><p>Qui fait quoi, où et à quelle heure le mardi 1&nbsp;? C'est la journée normale.</p>
+            <form class="repondre" id="q2" novalidate>
+              <div class="champ"><label for="q2-lignes">Nombre de lignes dans <code>journee</code> pour ce mardi</label><input id="q2-lignes" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q2-lignes-aide"><small id="q2-lignes-aide">un nombre</small></div>
+              <div class="verdict"><button type="submit">Vérifier</button><p role="status"></p></div>
+            </form>
+          </li>
           <li><p>Combien de fois Tranquillet achète-t-il son café à chaque heure&nbsp;? Pourquoi change-t-il d'heure une fois&nbsp;? Compte bien&nbsp;: il y a un détail à garder pour plus tard.</p>
-            <details class="indice"><summary>Indice</summary><p>Compare la fin de son cours et l'heure de son achat. Les deux tables doivent parler de la même personne <strong>et</strong> du même mardi.</p></details></li>
+            <details class="indice"><summary>Indice</summary><p>Compare la fin de son cours et l'heure de son achat. Les deux tables doivent parler de la même personne <strong>et</strong> du même mardi.</p></details>
+            <form class="repondre" id="q3" novalidate>
+              <div class="champ"><label for="q3-cafes">Nombre de cafés à l'heure habituelle</label><input id="q3-cafes" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q3-cafes-aide"><small id="q3-cafes-aide">un nombre</small></div>
+              <div class="champ"><label for="q3-mardi">Numéro du mardi différent</label><input id="q3-mardi" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q3-mardi-aide"><small id="q3-mardi-aide">un nombre</small></div>
+              <div class="champ note"><label for="q3-note">Pourquoi change-t-il d'heure&nbsp;?</label><textarea id="q3-note" rows="2" aria-describedby="q3-note-aide"></textarea><small id="q3-note-aide">ta note, gardée mais pas corrigée</small></div>
+              <div class="verdict"><button type="submit">Vérifier</button><p role="status"></p></div>
+            </form>
+          </li>
           <li><p>Un des mardis, Patchoud reste plus longtemps en salle serveur. Pourquoi&nbsp;?</p>
-            <details class="indice"><summary>Indice</summary><p>Cherche un incident du même mardi, dans la même salle.</p></details></li>
+            <details class="indice"><summary>Indice</summary><p>Cherche un incident du même mardi, dans la même salle.</p></details>
+            <form class="repondre" id="q4" novalidate>
+              <div class="champ"><label for="q4-mardi">Numéro de ce mardi</label><input id="q4-mardi" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q4-mardi-aide"><small id="q4-mardi-aide">un nombre</small></div>
+              <div class="champ note"><label for="q4-note">Pourquoi reste-t-il plus longtemps&nbsp;?</label><textarea id="q4-note" rows="2" aria-describedby="q4-note-aide"></textarea><small id="q4-note-aide">ta note, gardée mais pas corrigée</small></div>
+              <div class="verdict"><button type="submit">Vérifier</button><p role="status"></p></div>
+            </form>
+          </li>
           <li><p>Combien de fois Verrouz badge-t-il dans chaque salle serveur&nbsp;? Pourquoi change-t-il de salle un jour&nbsp;?</p>
-            <details class="indice"><summary>Indice</summary><p>Il y a deux salles dans cette histoire&nbsp;: celle du badge et celle de l'incident. Il faut donc joindre <code>salle</code> deux fois, avec deux alias.</p></details></li>
+            <details class="indice"><summary>Indice</summary><p>Il y a deux salles dans cette histoire&nbsp;: celle du badge et celle de l'incident. Il faut donc joindre <code>salle</code> deux fois, avec deux alias.</p></details>
+            <form class="repondre" id="q5" novalidate>
+              <div class="champ"><label for="q5-a14">Nombre de badges en A14</label><input id="q5-a14" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q5-a14-aide"><small id="q5-a14-aide">un nombre</small></div>
+              <div class="champ"><label for="q5-a24">Nombre de badges en A24</label><input id="q5-a24" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q5-a24-aide"><small id="q5-a24-aide">un nombre</small></div>
+              <div class="champ"><label for="q5-mardi">Numéro du mardi différent</label><input id="q5-mardi" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q5-mardi-aide"><small id="q5-mardi-aide">un nombre</small></div>
+              <div class="champ note"><label for="q5-note">Pourquoi change-t-il de salle&nbsp;?</label><textarea id="q5-note" rows="2" aria-describedby="q5-note-aide"></textarea><small id="q5-note-aide">ta note, gardée mais pas corrigée</small></div>
+              <div class="verdict"><button type="submit">Vérifier</button><p role="status"></p></div>
+            </form>
+          </li>
         </ol>
       </article>
       <article id="acte-2">
         <h3>Acte 2&nbsp;: le coupable idéal</h3>
         <ol class="liste-questions" start="6" style="counter-reset: question 5">
-          <li><p>À 23:59, une sauvegarde est restaurée. Avec le compte de qui, et combien de fois&nbsp;? Est-ce que ça arrive tous les mardis&nbsp;?</p></li>
-          <li><p>À quelle heure cette personne quitte-t-elle l'école, et combien de fois à cette heure&nbsp;? Est-ce que ça colle&nbsp;?</p></li>
-          <li><p>Dans quelle salle se trouve le poste qui lance la restauration&nbsp;? Lis aussi le journal de ce poste sur une journée&nbsp;: quelque chose manque.</p></li>
-          <li><p>Qui passe dans cette salle pendant la journée, et combien de fois&nbsp;? Combien de suspects reste-t-il&nbsp;?</p></li>
+          <li><p>À 23:59, une sauvegarde est restaurée. Avec le compte de qui, et combien de fois&nbsp;? Est-ce que ça arrive tous les mardis&nbsp;?</p>
+            <form class="repondre" id="q6" novalidate>
+              <div class="champ"><label for="q6-nom">Propriétaire du compte</label><input id="q6-nom" type="text" data-type="mot" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q6-nom-aide"><small id="q6-nom-aide">un nom de famille</small></div>
+              <div class="champ"><label for="q6-fois">Nombre de fois</label><input id="q6-fois" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q6-fois-aide"><small id="q6-fois-aide">un nombre</small></div>
+              <div class="verdict"><button type="submit">Vérifier</button><p role="status"></p></div>
+            </form>
+          </li>
+          <li><p>À quelle heure cette personne quitte-t-elle l'école, et combien de fois à cette heure&nbsp;? Est-ce que ça colle&nbsp;?</p>
+            <form class="repondre" id="q7" novalidate>
+              <div class="champ"><label for="q7-heure">Heure de sortie</label><input id="q7-heure" type="text" data-type="heure" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q7-heure-aide"><small id="q7-heure-aide">une heure, comme 08:00</small></div>
+              <div class="champ"><label for="q7-fois">Nombre de fois à cette heure</label><input id="q7-fois" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q7-fois-aide"><small id="q7-fois-aide">un nombre</small></div>
+              <div class="champ note"><label for="q7-note">Est-ce que ça colle&nbsp;?</label><textarea id="q7-note" rows="2" aria-describedby="q7-note-aide"></textarea><small id="q7-note-aide">ta note, gardée mais pas corrigée</small></div>
+              <div class="verdict"><button type="submit">Vérifier</button><p role="status"></p></div>
+            </form>
+          </li>
+          <li><p>Dans quelle salle se trouve le poste qui lance la restauration&nbsp;? Lis aussi le journal de ce poste sur une journée&nbsp;: quelque chose manque.</p>
+            <form class="repondre" id="q8" novalidate>
+              <div class="champ"><label for="q8-salle">Salle du poste</label><input id="q8-salle" type="text" data-type="mot" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q8-salle-aide"><small id="q8-salle-aide">une salle, comme A01</small></div>
+              <div class="champ note"><label for="q8-note">Qu'est-ce qui manque dans le journal&nbsp;?</label><textarea id="q8-note" rows="2" aria-describedby="q8-note-aide"></textarea><small id="q8-note-aide">ta note, gardée mais pas corrigée</small></div>
+              <div class="verdict"><button type="submit">Vérifier</button><p role="status"></p></div>
+            </form>
+          </li>
+          <li><p>Qui passe dans cette salle pendant la journée, et combien de fois&nbsp;? Combien de suspects reste-t-il&nbsp;?</p>
+            <form class="repondre" id="q9" novalidate>
+              <div class="champ"><label for="q9-fois">Nombre de passages de chaque personne</label><input id="q9-fois" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q9-fois-aide"><small id="q9-fois-aide">un nombre</small></div>
+              <div class="champ"><label for="q9-suspects">Nombre de suspects qui restent</label><input id="q9-suspects" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q9-suspects-aide"><small id="q9-suspects-aide">un nombre</small></div>
+              <div class="verdict"><button type="submit">Vérifier</button><p role="status"></p></div>
+            </form>
+          </li>
         </ol>
       </article>
       <article id="acte-3">
@@ -383,12 +462,42 @@ footer p { margin: 0; }
         <details class="acte-cache"><summary>À ouvrir après la question 9</summary>
         <ol class="liste-questions" start="10" style="counter-reset: question 9">
           <li><p>Une page web survit à la boucle. Combien d'erreurs a-t-elle chaque mardi, et où est-elle enregistrée&nbsp;?</p>
-            <details class="indice"><summary>Indice</summary><p><code>JOIN</code> ne garde que les mardis qui ont au moins une erreur. Compte tes lignes&nbsp;: si un mardi manque, qu'est-ce que ça veut dire&nbsp;?</p></details></li>
-          <li><p>Qui a emprunté cet objet&nbsp;?</p></li>
+            <details class="indice"><summary>Indice</summary><p><code>JOIN</code> ne garde que les mardis qui ont au moins une erreur. Compte tes lignes&nbsp;: si un mardi manque, qu'est-ce que ça veut dire&nbsp;?</p></details>
+            <form class="repondre" id="q10" novalidate>
+              <div class="champ"><label for="q10-erreurs">Nombre d'erreurs le mardi 1</label><input id="q10-erreurs" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q10-erreurs-aide"><small id="q10-erreurs-aide">un nombre</small></div>
+              <div class="champ"><label for="q10-support">Où la page est enregistrée le mardi 35</label><input id="q10-support" type="text" data-type="mot" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q10-support-aide"><small id="q10-support-aide">comme dans la base</small></div>
+              <div class="champ note"><label for="q10-note">Que veut dire le mardi qui manque&nbsp;?</label><textarea id="q10-note" rows="2" aria-describedby="q10-note-aide"></textarea><small id="q10-note-aide">ta note, gardée mais pas corrigée</small></div>
+              <div class="verdict"><button type="submit">Vérifier</button><p role="status"></p></div>
+            </form>
+          </li>
+          <li><p>Qui a emprunté cet objet&nbsp;?</p>
+            <form class="repondre" id="q11" novalidate>
+              <div class="champ"><label for="q11-nom">Qui</label><input id="q11-nom" type="text" data-type="mot" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q11-nom-aide"><small id="q11-nom-aide">un nom de famille</small></div>
+              <div class="verdict"><button type="submit">Vérifier</button><p role="status"></p></div>
+            </form>
+          </li>
           <li><p>Qui assistait à un cours ou à un pitch les mardis où un morceau de code a été ajouté à la page&nbsp;?</p>
-            <details class="indice"><summary>Indice</summary><p><code>morceau</code> est <code>NULL</code> quand rien n'a été ajouté. On teste ça avec <code>IS NOT NULL</code>.</p></details></li>
-          <li><p>Qu'est-ce que cette personne a emprunté d'autre&nbsp;?</p></li>
-          <li><p>Quelle salle a-t-elle réservée, et quand&nbsp;?</p></li>
+            <details class="indice"><summary>Indice</summary><p><code>morceau</code> est <code>NULL</code> quand rien n'a été ajouté. On teste ça avec <code>IS NOT NULL</code>.</p></details>
+            <form class="repondre" id="q12" novalidate>
+              <div class="champ"><label for="q12-nom">Qui</label><input id="q12-nom" type="text" data-type="mot" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q12-nom-aide"><small id="q12-nom-aide">un nom de famille</small></div>
+              <div class="champ"><label for="q12-mardis">Numéros des mardis</label><input id="q12-mardis" type="text" data-type="liste" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q12-mardis-aide"><small id="q12-mardis-aide">des nombres séparés par des virgules</small></div>
+              <div class="verdict"><button type="submit">Vérifier</button><p role="status"></p></div>
+            </form>
+          </li>
+          <li><p>Qu'est-ce que cette personne a emprunté d'autre&nbsp;?</p>
+            <form class="repondre" id="q13" novalidate>
+              <div class="champ"><label for="q13-objet">Autre objet</label><input id="q13-objet" type="text" data-type="mot" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q13-objet-aide"><small id="q13-objet-aide">comme dans la base</small></div>
+              <div class="verdict"><button type="submit">Vérifier</button><p role="status"></p></div>
+            </form>
+          </li>
+          <li><p>Quelle salle a-t-elle réservée, et quand&nbsp;?</p>
+            <form class="repondre" id="q14" novalidate>
+              <div class="champ"><label for="q14-salle">Salle réservée</label><input id="q14-salle" type="text" data-type="mot" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q14-salle-aide"><small id="q14-salle-aide">une salle, comme A01</small></div>
+              <div class="champ"><label for="q14-mardi">Numéro du mardi</label><input id="q14-mardi" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q14-mardi-aide"><small id="q14-mardi-aide">un nombre</small></div>
+              <div class="champ"><label for="q14-heure">Heure de début</label><input id="q14-heure" type="text" data-type="heure" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q14-heure-aide"><small id="q14-heure-aide">une heure, comme 08:00</small></div>
+              <div class="verdict"><button type="submit">Vérifier</button><p role="status"></p></div>
+            </form>
+          </li>
         </ol>
         </details>
       </article>
@@ -397,13 +506,37 @@ footer p { margin: 0; }
         <details class="acte-cache"><summary>À ouvrir après la question 14</summary>
         <ol class="liste-questions" start="15" style="counter-reset: question 14">
           <li><p>Qui parle des notes du test avant qu'elles soient enregistrées&nbsp;?</p>
-            <details class="indice"><summary>Indice</summary><p><code>WHERE</code> peut comparer deux colonnes, et <code>LIKE '%mot%'</code> cherche un mot dans un texte.</p></details></li>
+            <details class="indice"><summary>Indice</summary><p><code>WHERE</code> peut comparer deux colonnes, et <code>LIKE '%mot%'</code> cherche un mot dans un texte.</p></details>
+            <form class="repondre" id="q15" novalidate>
+              <div class="champ"><label for="q15-nom">Qui</label><input id="q15-nom" type="text" data-type="mot" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q15-nom-aide"><small id="q15-nom-aide">un nom de famille</small></div>
+              <div class="champ"><label for="q15-mardi">Numéro du mardi</label><input id="q15-mardi" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q15-mardi-aide"><small id="q15-mardi-aide">un nombre</small></div>
+              <div class="verdict"><button type="submit">Vérifier</button><p role="status"></p></div>
+            </form>
+          </li>
           <li><p>Qui paie une boisson pour quelqu'un d'autre&nbsp;? Repense au détail de la question 3.</p>
-            <details class="indice"><summary>Indice</summary><p>Il faut joindre <code>personne</code> deux fois, une fois pour la personne qui paie et une fois pour celle qui boit.</p></details></li>
+            <details class="indice"><summary>Indice</summary><p>Il faut joindre <code>personne</code> deux fois, une fois pour la personne qui paie et une fois pour celle qui boit.</p></details>
+            <form class="repondre" id="q16" novalidate>
+              <div class="champ"><label for="q16-nom">Qui paie</label><input id="q16-nom" type="text" data-type="mot" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q16-nom-aide"><small id="q16-nom-aide">un nom de famille</small></div>
+              <div class="champ"><label for="q16-mardi">Numéro du mardi</label><input id="q16-mardi" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q16-mardi-aide"><small id="q16-mardi-aide">un nombre</small></div>
+              <div class="verdict"><button type="submit">Vérifier</button><p role="status"></p></div>
+            </form>
+          </li>
           <li><p>Les soirs où la sauvegarde est restaurée, combien de fois chaque personne a-t-elle badgé pour sortir de l'école&nbsp;? Un nom manque&nbsp;: lequel&nbsp;?</p>
-            <details class="indice"><summary>Indice</summary><p>Joins <code>badge</code> et <code>journal_serveur</code> sur le même mardi. Quelqu'un qui est déjà parti ne peut pas lancer la restauration.</p></details></li>
+            <details class="indice"><summary>Indice</summary><p>Joins <code>badge</code> et <code>journal_serveur</code> sur le même mardi. Quelqu'un qui est déjà parti ne peut pas lancer la restauration.</p></details>
+            <form class="repondre" id="q17" novalidate>
+              <div class="champ"><label for="q17-nom">Nom qui manque</label><input id="q17-nom" type="text" data-type="mot" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q17-nom-aide"><small id="q17-nom-aide">un nom de famille</small></div>
+              <div class="verdict"><button type="submit">Vérifier</button><p role="status"></p></div>
+            </form>
+          </li>
           <li><p>Quels morceaux de code ont été ajoutés à la page, dans l'ordre, et par qui&nbsp;? Mets-les bout à bout&nbsp;: que fait cette ligne&nbsp;? Et pourquoi la page n'est-elle réparée que le mardi 36&nbsp;?</p>
-            <details class="indice"><summary>Indice</summary><p>Aucune colonne ne donne le nom. Pars de l'endroit où la page est enregistrée, comme aux questions 10 et 11. Pour le retard, lis les erreurs à partir du mardi 30.</p></details></li>
+            <details class="indice"><summary>Indice</summary><p>Aucune colonne ne donne le nom. Pars de l'endroit où la page est enregistrée, comme aux questions 10 et 11. Pour le retard, lis les erreurs à partir du mardi 30.</p></details>
+            <form class="repondre" id="q18" novalidate>
+              <div class="champ"><label for="q18-nom">Par qui</label><input id="q18-nom" type="text" data-type="mot" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q18-nom-aide"><small id="q18-nom-aide">un nom de famille</small></div>
+              <div class="champ"><label for="q18-morceaux">Nombre de morceaux de code</label><input id="q18-morceaux" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q18-morceaux-aide"><small id="q18-morceaux-aide">un nombre</small></div>
+              <div class="champ note"><label for="q18-note">Que fait la ligne, et pourquoi faut-il attendre le mardi 36&nbsp;?</label><textarea id="q18-note" rows="2" aria-describedby="q18-note-aide"></textarea><small id="q18-note-aide">ta note, gardée mais pas corrigée</small></div>
+              <div class="verdict"><button type="submit">Vérifier</button><p role="status"></p></div>
+            </form>
+          </li>
         </ol>
         <form id="reponse">
           <h3>Ta réponse finale</h3>
@@ -569,6 +702,183 @@ footer p { margin: 0; }
       etat.textContent = 'Le téléchargement n\'a pas marché. Vérifie ta connexion, puis réessaie.';
     }
   });
+
+  // Seule l'empreinte des bonnes réponses est dans la page, pas les réponses.
+  // <empreinte>
+  function nettoyer(type, texte) {
+    const t = texte.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    if (type === 'nombre') return /^\D*\d+\D*$/.test(t) ? String(parseInt(t.match(/\d+/)[0], 10)) : '';
+    if (type === 'liste') return (t.match(/\d+/g) ?? []).map(Number).sort((a, b) => a - b).join(',');
+    if (type === 'heure') {
+      const h = t.match(/^(\d{1,2})\s*(?:[:h.]\s*(\d{2})?.*)?$/);
+      return h ? `${Number(h[1])}:${h[2] ?? '00'}` : '';
+    }
+    return t.replace(/^(un|une|le|la|les)\s+/, '').replace(/[^a-z0-9]/g, '');
+  }
+
+  async function empreinte(id, propre) {
+    const octets = (texte) => new TextEncoder().encode(texte);
+    const secret = await crypto.subtle.importKey('raw', octets(propre), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', hash: 'SHA-256', salt: octets(`jour-sans-fin/${id}`), iterations: 100000 }, secret, 96);
+    return btoa(String.fromCharCode(...new Uint8Array(bits)));
+  }
+  // </empreinte>
+
+  const EMPREINTES = {
+    'q1-nombre': 'JpkUQ5vrMvg7Rh7b',
+    'q2-lignes': 'F5Kn1xWL2XuauZCm',
+    'q3-cafes': 'oobwU1LaDL7s4kJ5',
+    'q3-mardi': 'EL7wpiH4QTHL/z6U',
+    'q4-mardi': 'Tk1Sa0odKzDgyq7e',
+    'q5-a14': 'xjL9XkAS6uM68W6S',
+    'q5-a24': 'oFa4b0r6qz/MaLj8',
+    'q5-mardi': 'vSGd8bHtGjb6VZdc',
+    'q6-nom': 'laCtMxsOyzo1o75G 8XBvjaoK41AJ2lVL BtRP9O3Uy6x9yW51 UK1JAy7agNOlBa2U',
+    'q6-fois': 'gW/3kFyJFeisb9Ag',
+    'q7-heure': 'aQFDzDj86vPtpuoW',
+    'q7-fois': 'E+Vc7xh1qev/snUG',
+    'q8-salle': 'Kpv6mNzpnLM8hs/E DgHJ117Io1KqO949',
+    'q9-fois': 'ZqmsEQsZhJec5U1v',
+    'q9-suspects': 'rGbNR2ZMlLEDe9Bk',
+    'q10-erreurs': 'CXL/PucGI8ALET/b',
+    'q10-support': 'et3h8Ayg2U64paMb v7D17PV10bVSWE7F JdMqtfgAc5puwWha gpnc2Aty8VZXZKXQ DWleuOLUDWbIV5N4 c/hGDajHpUNHo05N',
+    'q11-nom': 'rs0TEx6uRd2PfMvf 5kL1w1FtNmrbvsG0 tiXRAoD1wXmwlve1 2I15MNEvCVQM51yD',
+    'q12-nom': 'cu0G/mZRd8TL2fIA ogsjsy0eob/Zg98J jGzLMzI3VjIB0Pd9 OPaH9rwfNvsdW9xq',
+    'q12-mardis': 'jQ8Cyj11t1tc/rkU',
+    'q13-objet': 'JidKyRRWbYZWOleL htJXET8pBtA90bQN O1PHLS2WwE/ntmam HEVbhkPHNfMikNyi O5B08sFxdw2QveKk y1u7uDiVbRFbFbfT',
+    'q14-salle': 'rqc1se9z8L+kM+HX /Wu+YaTKG8fRwdI6',
+    'q14-mardi': 'gSty+Dg3Py+0UPqv',
+    'q14-heure': 'k3wMI0WjLUEZmma+',
+    'q15-nom': 'AnIpyd7kRwgi63NU oxqTo1OTL8721ej7 78m172zeJg+MxEm3 X3YruRn96ia4dEG5',
+    'q15-mardi': 'FnRt2Xi17MBfDJrX',
+    'q16-nom': 'v7Y5qhRrdFag7obg Nz687cqxSbvE+Kfi No7Y+FvZv/4laEpQ qmFxwUwvJQFstdfw',
+    'q16-mardi': '65e81QjTDV2lboZl',
+    'q17-nom': 'cfY4l7EeTrMqx9Py +7iMZpENgzZABxuR Yy9wMaN/c42ZpXRA yPXs4f7PITfcnksR',
+    'q18-nom': '8UvSyRAAv0Wh0iFn rSRv28rQ4l//wBF/ lVL0y9KF23YwUhXh qUxEIe368eP+qiU7',
+    'q18-morceaux': 'yHHznPGzGlNy1rSn',
+  };
+
+  // Réponses, notes et progression, gardées dans ce navigateur seulement.
+  const CASIER = 'jour-sans-fin';
+  const formulaires = [...document.querySelectorAll('.repondre')];
+  const memorises = [...document.querySelectorAll('#questions input, #questions textarea, #questions select')];
+  const reussies = new Set();
+
+  function enregistrer() {
+    const valeurs = Object.fromEntries(memorises.filter((c) => c.value).map((c) => [c.id, c.value]));
+    try {
+      localStorage.setItem(CASIER, JSON.stringify({ valeurs, reussies: [...reussies] }));
+    } catch {
+      // Stockage refusé (navigation privée) : on peut jouer, mais rien n'est gardé.
+    }
+  }
+
+  function montrerProgres() {
+    const n = reussies.size;
+    document.getElementById('progres').textContent = `${n} question${n > 1 ? 's' : ''} réussie${n > 1 ? 's' : ''} sur ${formulaires.length}`;
+    document.getElementById('barre').textContent = '█'.repeat(n) + '░'.repeat(formulaires.length - n);
+    for (const f of formulaires) f.closest('li').classList.toggle('reussie', reussies.has(f.id));
+  }
+
+  function verdict(f, texte, erreur = false) {
+    const p = f.querySelector('.verdict p');
+    p.textContent = texte;
+    p.classList.toggle('erreur', erreur);
+  }
+
+  function marquer(champ, juste) {
+    champ.classList.toggle('juste', juste === true);
+    champ.classList.toggle('faux', juste === false);
+    if (juste === false) champ.setAttribute('aria-invalid', 'true');
+    else champ.removeAttribute('aria-invalid');
+  }
+
+  async function verifier(f) {
+    if (!window.isSecureContext) {
+      verdict(f, 'La correction ne marche que si l\'adresse de la page commence par https://.', true);
+      return;
+    }
+    const champs = [...f.querySelectorAll('input')];
+    const avant = champs.map((c) => c.value);
+    const justes = await Promise.all(champs.map(async (c) => {
+      const propre = nettoyer(c.dataset.type, c.value);
+      return propre !== '' && EMPREINTES[c.id].split(' ').includes(await empreinte(c.id, propre));
+    }));
+    // Une réponse modifiée pendant le calcul doit être vérifiée à nouveau.
+    if (champs.some((c, i) => c.value !== avant[i])) return;
+    champs.forEach((c, i) => marquer(c, c.value.trim() ? justes[i] : undefined));
+    const vides = champs.filter((c) => !c.value.trim()).length;
+    const fausses = justes.filter((j) => !j).length - vides;
+    if (fausses + vides === 0) {
+      reussies.add(f.id);
+      verdict(f, 'Juste !');
+    } else {
+      reussies.delete(f.id);
+      verdict(f, fausses ? 'Pas encore. Reprends ce qui est en orange.' : 'Il manque une réponse.', true);
+    }
+    montrerProgres();
+    enregistrer();
+  }
+
+  for (const f of formulaires) {
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      verifier(f);
+    });
+    f.addEventListener('input', (e) => {
+      if (e.target.matches('input')) {
+        marquer(e.target);
+        verdict(f, '');
+        reussies.delete(f.id);
+        montrerProgres();
+      }
+    });
+  }
+  document.getElementById('questions').addEventListener('input', enregistrer);
+
+  // « Tout recommencer » demande un second clic.
+  const effacer = document.getElementById('effacer');
+  function annulerEffacer() {
+    effacer.textContent = 'Tout recommencer';
+    delete effacer.dataset.pret;
+  }
+  effacer.addEventListener('blur', annulerEffacer);
+  effacer.addEventListener('click', () => {
+    if (!effacer.dataset.pret) {
+      effacer.dataset.pret = 'oui';
+      effacer.textContent = 'Vraiment tout effacer ?';
+      return;
+    }
+    annulerEffacer();
+    for (const c of memorises) {
+      c.value = '';
+      marquer(c);
+    }
+    reussies.clear();
+    for (const f of formulaires) verdict(f, '');
+    document.getElementById('fin').replaceChildren();
+    for (const d of document.querySelectorAll('#questions details')) d.open = false;
+    montrerProgres();
+    enregistrer();
+  });
+
+  try {
+    const sauvegarde = JSON.parse(localStorage.getItem(CASIER)) ?? {};
+    for (const c of memorises) {
+      c.value = sauvegarde.valeurs?.[c.id] ?? '';
+      if (c.value) c.closest('.acte-cache')?.setAttribute('open', '');
+    }
+    for (const f of formulaires) {
+      if (!sauvegarde.reussies?.includes(f.id)) continue;
+      reussies.add(f.id);
+      f.querySelectorAll('input').forEach((c) => marquer(c, true));
+      verdict(f, 'Juste !');
+    }
+  } catch {
+    // Rien à relire, ou stockage refusé.
+  }
+  montrerProgres();
 
   // La fin est chiffrée : la clé vient de la bonne réponse, qui n'est écrite nulle part ici.
   const FIN = { sel: 'iI8bl6uDhEtN2fREz1Tcvg==', iv: 'kSofC7Lrkd8L0pMg', texte: '1E1NNNIegxzORtiwr/6e+O5Ol+jubVx3rfxW9Gsfh3K9qGFAniAkWo4Vqu5zUaSU97rtH7Y40+R1J1xN6qlt4VwmPOQcg4BA6GdCVlosOoS+mTV4leGxFFafJrzhQysly/aGmntlyPIbE1NGat6Jl6alqF3PirLoWVH+fXhUCdSO1QYciJ8McEcWro4ohq+JJpDepQYl9w1ElQj96IbgOIjpd5N+DZuTZG2s4FoQEVdvqDM9IbjbrzanFlP5Xnl+JwnGMzlXPzkK5zHxIg6Uo2GAjznLW9TnTjaOBDS/M3IjkPzOJeX3lAv8T0C8cKrEnGMJSgoDSFXe2VSaTYrUmosOgAOhGE+nPBi7W3H4EjCBmOvzXeMb9MbIgIL+NaeRPUjBNqqKEqUZASXnsb8GxIvRL2aF22fSj+qaElby/7mNTjRqE2r+cvDQqtwP/8L31I6yOA3349b7HeCrDmtcLKAjJtfjbc1w+GD7PTlIP8UgumuwHt+8uuHl4bz1P/4TR/tnDY6JwsUuBvrd57U6BYPYeIm7cACcgeXhJihjPgcZm1WCwtNRD2iSRCPC3pVKLinZnaZ2X35u4e2kW/RAgg/jWUZx2KVrrrWvIF0lHh5XAeRqP/eKXDeLikgIDHxM59D+LlOYgG67ui4v6LxOYaCbBdXcX32Ilu8UVyhUUYVytgTEp5v6cfyVq2UvoSCss6F4HkacdKVoTd5WF6yFoxKWnSOvsFGw682+fZW9Z3JM+ePMfK9eSQF/+acB5e/wREqcgoLTMvU/nOolCm2rW0ET4X75axhR5SdamVoBQvDN6WH1O20ddd1li+NJYw==' };
