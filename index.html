@@ -587,7 +587,7 @@ WHERE cours.numero_mardi = 1;</pre><button type="button" class="copier">Copier</
               <div class="verdict"><button type="submit">Vérifier</button><p role="status"></p></div>
             </form>
           </li>
-          <li><p>Qui passe dans cette salle pendant la journée, et combien de fois&nbsp;? Combien de suspects reste-t-il&nbsp;?</p>
+          <li><p>Qui passe dans cette salle pendant la journée, et combien de fois&nbsp;? Combien de suspects reste-t-il, sans compter la personne innocentée à la question&nbsp;7&nbsp;?</p>
             <p class="utiles">Tables utiles&nbsp;: <code>journee</code>, <code>personne</code>, <code>salle</code></p>
             <form class="repondre" id="q9" novalidate>
               <div class="requete">
@@ -596,7 +596,7 @@ WHERE cours.numero_mardi = 1;</pre><button type="button" class="copier">Copier</
                 <button type="button" class="copier" data-cible="q9-sql">Copier</button>
               </div>
               <div class="champ"><label for="q9-fois">Nombre de passages de chaque personne</label><input id="q9-fois" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q9-fois-aide"><small id="q9-fois-aide">un nombre</small></div>
-              <div class="champ"><label for="q9-suspects">Nombre de suspects qui restent</label><input id="q9-suspects" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q9-suspects-aide"><small id="q9-suspects-aide">un nombre</small></div>
+              <div class="champ"><label for="q9-suspects">Nombre de suspects qui restent</label><input id="q9-suspects" type="text" data-type="nombre" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q9-suspects-aide"><small id="q9-suspects-aide">un nombre, sans la personne innocentée à la question&nbsp;7</small></div>
               <div class="verdict"><button type="submit">Vérifier</button><p role="status"></p></div>
             </form>
           </li>
