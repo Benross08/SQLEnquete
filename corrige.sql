@@ -11,7 +11,7 @@ SELECT date_jour, COUNT(*) AS nb_mardis
 FROM mardi
 GROUP BY date_jour;
 
--- Étape 2 : la journée normale, 22 moments de 08:00 à 17:00.
+-- Étape 2 : la journée normale, 29 moments de 08:00 à 17:00.
 SELECT j.heure, p.prenom, p.nom, s.nom AS salle, j.action
 FROM journee j
 JOIN personne p ON p.id = j.personne_id
