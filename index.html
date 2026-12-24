@@ -184,7 +184,12 @@ summary::-webkit-details-marker { display: none; }
 summary::before { content: "[+]" / ""; }
 details[open] > summary::before { content: "[-]" / ""; }
 summary:hover { background: var(--vert); color: var(--noir); }
+.liste-questions .utiles { margin-top: 10px; font-size: 15px; }
+.sous-etapes { margin: 10px 0 0; padding-left: 3ch; list-style: lower-alpha; }
+.sous-etapes li { margin-bottom: 4px; padding-left: .5ch; }
+.sous-etapes li::marker { color: var(--ambre); font-family: var(--code); }
 .indice { margin-top: 6px; }
+.indice p + p { margin-top: 10px; }
 .acte-cache { margin-top: 16px; }
 .acte-cache > summary { min-height: 48px; padding: 8px 18px; border: 2px solid var(--ambre); color: var(--ambre); font-weight: 700; }
 .acte-cache > summary:hover { background: var(--ambre); color: var(--noir); }
@@ -421,6 +426,11 @@ docker exec <b class="conteneur">mysql</b> mysql -uroot -proot --default-charact
     <div class="cadre">
       <h2>Les 18 tables</h2>
       <p>Une colonne en <code>_id</code> contient le numéro d'une ligne d'une autre table&nbsp;: <code>badge.salle_id</code> correspond à <code>salle.id</code>. Presque toutes les tables ont aussi un <code>numero_mardi</code>, qui permet de comparer les journées.</p>
+      <p>Attention, un numéro en <code>_id</code> n'est ni un nom ni un numéro de mardi. Si <code>cours.salle_id</code> vaut 9, c'est la ligne 9 de la table <code>salle</code>, donc la salle B11. Une jointure affiche le nom à la place du numéro&nbsp;:</p>
+      <div class="commande"><pre tabindex="0" aria-label="Exemple de jointure">SELECT cours.sujet, salle.nom
+FROM cours
+<span class="jointure">JOIN</span> salle <span class="jointure">ON</span> salle.id = cours.salle_id
+WHERE cours.numero_mardi = 1;</pre><button type="button" class="copier">Copier</button></div>
       <dl class="tables">
         <div><dt>mardi</dt><dd>Les mardis enregistrés</dd></div>
         <div><dt>personne</dt><dd>Les personnes de l'école</dd></div>
@@ -448,7 +458,7 @@ docker exec <b class="conteneur">mysql</b> mysql -uroot -proot --default-charact
     <div class="cadre">
       <h2>Les 18 questions</h2>
       <p>Prends-les dans l'ordre&nbsp;: chaque réponse aide à trouver la suivante. Si tu bloques, ouvre l'indice.</p>
-      <p>Écris ta requête sous la question, copie-la dans MySQL, puis donne ce que tu as trouvé. Les mots de jointure, comme <code class="jointure">JOIN</code> et <code class="jointure">ON</code>, sont en orange.</p>
+      <p>Écris ta requête sous la question, copie-la dans MySQL, puis donne ce que tu as trouvé. Sous chaque question, les tables utiles sont indiquées&nbsp;: à toi de trouver comment les joindre. Les mots de jointure, comme <code class="jointure">JOIN</code> et <code class="jointure">ON</code>, sont en orange.</p>
       <p>Tes requêtes, tes réponses et tes notes restent dans ce navigateur. Tu les retrouves en revenant sur la page.</p>
       <div class="progression">
         <p id="progres" role="status">0 question réussie sur 18</p>
@@ -459,6 +469,7 @@ docker exec <b class="conteneur">mysql</b> mysql -uroot -proot --default-charact
         <h3>Acte 1&nbsp;: des gens bizarres</h3>
         <ol class="liste-questions" start="1" style="counter-reset: question 0">
           <li><p>Combien de mardis sont enregistrés pour chaque date&nbsp;?</p>
+            <p class="utiles">Table utile&nbsp;: <code>mardi</code></p>
             <form class="repondre" id="q1" novalidate>
               <div class="requete">
                 <label for="q1-sql">Ta requête SQL</label>
@@ -470,6 +481,7 @@ docker exec <b class="conteneur">mysql</b> mysql -uroot -proot --default-charact
             </form>
           </li>
           <li><p>Qui fait quoi, où et à quelle heure le mardi 1&nbsp;? C'est la journée normale.</p>
+            <p class="utiles">Tables utiles&nbsp;: <code>journee</code>, <code>personne</code>, <code>salle</code></p>
             <form class="repondre" id="q2" novalidate>
               <div class="requete">
                 <label for="q2-sql">Ta requête SQL</label>
@@ -481,7 +493,8 @@ docker exec <b class="conteneur">mysql</b> mysql -uroot -proot --default-charact
             </form>
           </li>
           <li><p>Combien de fois Tranquillet achète-t-il son café à chaque heure&nbsp;? Pourquoi change-t-il d'heure une fois&nbsp;? Compte bien&nbsp;: il y a un détail à garder pour plus tard.</p>
-            <details class="indice"><summary>Indice</summary><p>Compare la fin de son cours et l'heure de son achat. Les deux tables doivent parler de la même personne <strong>et</strong> du même mardi.</p></details>
+            <p class="utiles">Tables utiles&nbsp;: <code>achat</code>, <code>personne</code>, <code>cours</code></p>
+            <details class="indice"><summary>Indice</summary><p>La fin de son cours est dans <code>cours.heure_fin</code>. Compare-la avec l'heure de son achat. Les deux tables doivent parler de la même personne <strong>et</strong> du même mardi.</p></details>
             <form class="repondre" id="q3" novalidate>
               <div class="requete">
                 <label for="q3-sql">Ta requête SQL</label>
@@ -495,6 +508,7 @@ docker exec <b class="conteneur">mysql</b> mysql -uroot -proot --default-charact
             </form>
           </li>
           <li><p>Un des mardis, Patchoud reste plus longtemps en salle serveur. Pourquoi&nbsp;?</p>
+            <p class="utiles">Tables utiles&nbsp;: <code>badge</code>, <code>personne</code>, <code>salle</code>, <code>incident</code></p>
             <details class="indice"><summary>Indice</summary><p>Cherche un incident du même mardi, dans la même salle.</p></details>
             <form class="repondre" id="q4" novalidate>
               <div class="requete">
@@ -507,8 +521,14 @@ docker exec <b class="conteneur">mysql</b> mysql -uroot -proot --default-charact
               <div class="verdict"><button type="submit">Vérifier</button><p role="status"></p></div>
             </form>
           </li>
-          <li><p>Combien de fois Verrouz badge-t-il dans chaque salle serveur&nbsp;? Pourquoi change-t-il de salle un jour&nbsp;?</p>
-            <details class="indice"><summary>Indice</summary><p>Il y a deux salles dans cette histoire&nbsp;: celle du badge et celle de l'incident. Il faut donc joindre <code>salle</code> deux fois, avec deux alias.</p></details>
+          <li><p>Un jour, Verrouz change de salle serveur. Pourquoi&nbsp;? Avance en trois étapes&nbsp;:</p>
+            <ol class="sous-etapes">
+              <li>Combien de fois badge-t-il dans chaque salle serveur&nbsp;?</li>
+              <li>Quel mardi badge-t-il dans une autre salle serveur que d'habitude&nbsp;?</li>
+              <li>Quel incident a lieu ce mardi-là, et dans quelle salle&nbsp;?</li>
+            </ol>
+            <p class="utiles">Tables utiles&nbsp;: <code>badge</code>, <code>personne</code>, <code>salle</code>, <code>incident</code></p>
+            <details class="indice"><summary>Indice</summary><p>Fais une requête par étape. Dans <code>incident</code>, <code>salle_id</code> est un numéro&nbsp;: joins <code>salle</code> pour lire le nom de la salle.</p><p>Pour tout voir dans une seule requête, il faut joindre <code>salle</code> deux fois, avec deux alias&nbsp;: la salle du badge et celle de l'incident.</p></details>
             <form class="repondre" id="q5" novalidate>
               <div class="requete">
                 <label for="q5-sql">Ta requête SQL</label>
@@ -528,6 +548,7 @@ docker exec <b class="conteneur">mysql</b> mysql -uroot -proot --default-charact
         <h3>Acte 2&nbsp;: le coupable idéal</h3>
         <ol class="liste-questions" start="6" style="counter-reset: question 5">
           <li><p>À 23:59, une sauvegarde est restaurée. Avec le compte de qui, et combien de fois&nbsp;? Est-ce que ça arrive tous les mardis&nbsp;?</p>
+            <p class="utiles">Tables utiles&nbsp;: <code>journal_serveur</code>, <code>compte</code>, <code>personne</code></p>
             <form class="repondre" id="q6" novalidate>
               <div class="requete">
                 <label for="q6-sql">Ta requête SQL</label>
@@ -540,6 +561,7 @@ docker exec <b class="conteneur">mysql</b> mysql -uroot -proot --default-charact
             </form>
           </li>
           <li><p>À quelle heure cette personne quitte-t-elle l'école, et combien de fois à cette heure&nbsp;? Est-ce que ça colle&nbsp;?</p>
+            <p class="utiles">Tables utiles&nbsp;: <code>badge</code>, <code>personne</code>, <code>salle</code></p>
             <form class="repondre" id="q7" novalidate>
               <div class="requete">
                 <label for="q7-sql">Ta requête SQL</label>
@@ -553,6 +575,7 @@ docker exec <b class="conteneur">mysql</b> mysql -uroot -proot --default-charact
             </form>
           </li>
           <li><p>Dans quelle salle se trouve le poste qui lance la restauration&nbsp;? Lis aussi le journal de ce poste sur une journée&nbsp;: quelque chose manque.</p>
+            <p class="utiles">Tables utiles&nbsp;: <code>journal_serveur</code>, <code>compte</code>, <code>poste</code>, <code>salle</code></p>
             <form class="repondre" id="q8" novalidate>
               <div class="requete">
                 <label for="q8-sql">Ta requête SQL</label>
@@ -565,6 +588,7 @@ docker exec <b class="conteneur">mysql</b> mysql -uroot -proot --default-charact
             </form>
           </li>
           <li><p>Qui passe dans cette salle pendant la journée, et combien de fois&nbsp;? Combien de suspects reste-t-il&nbsp;?</p>
+            <p class="utiles">Tables utiles&nbsp;: <code>journee</code>, <code>personne</code>, <code>salle</code></p>
             <form class="repondre" id="q9" novalidate>
               <div class="requete">
                 <label for="q9-sql">Ta requête SQL</label>
@@ -583,6 +607,7 @@ docker exec <b class="conteneur">mysql</b> mysql -uroot -proot --default-charact
         <details class="acte-cache"><summary>À ouvrir après la question 9</summary>
         <ol class="liste-questions" start="10" style="counter-reset: question 9">
           <li><p>Une page web survit à la boucle. Combien d'erreurs a-t-elle chaque mardi, et où est-elle enregistrée&nbsp;?</p>
+            <p class="utiles">Tables utiles&nbsp;: <code>version</code>, <code>erreur</code></p>
             <details class="indice"><summary>Indice</summary><p><code>JOIN</code> ne garde que les mardis qui ont au moins une erreur. Compte tes lignes&nbsp;: si un mardi manque, qu'est-ce que ça veut dire&nbsp;?</p></details>
             <form class="repondre" id="q10" novalidate>
               <div class="requete">
@@ -597,6 +622,7 @@ docker exec <b class="conteneur">mysql</b> mysql -uroot -proot --default-charact
             </form>
           </li>
           <li><p>Qui a emprunté cet objet&nbsp;?</p>
+            <p class="utiles">Tables utiles&nbsp;: <code>pret</code>, <code>personne</code></p>
             <form class="repondre" id="q11" novalidate>
               <div class="requete">
                 <label for="q11-sql">Ta requête SQL</label>
@@ -608,6 +634,7 @@ docker exec <b class="conteneur">mysql</b> mysql -uroot -proot --default-charact
             </form>
           </li>
           <li><p>Qui assistait à un cours ou à un pitch les mardis où un morceau de code a été ajouté à la page&nbsp;?</p>
+            <p class="utiles">Tables utiles&nbsp;: <code>presence</code>, <code>personne</code>, <code>version</code></p>
             <details class="indice"><summary>Indice</summary><p><code>morceau</code> est <code>NULL</code> quand rien n'a été ajouté. On teste ça avec <code>IS NOT NULL</code>.</p></details>
             <form class="repondre" id="q12" novalidate>
               <div class="requete">
@@ -621,6 +648,7 @@ docker exec <b class="conteneur">mysql</b> mysql -uroot -proot --default-charact
             </form>
           </li>
           <li><p>Qu'est-ce que cette personne a emprunté d'autre&nbsp;?</p>
+            <p class="utiles">Tables utiles&nbsp;: <code>pret</code>, <code>personne</code></p>
             <form class="repondre" id="q13" novalidate>
               <div class="requete">
                 <label for="q13-sql">Ta requête SQL</label>
@@ -632,6 +660,7 @@ docker exec <b class="conteneur">mysql</b> mysql -uroot -proot --default-charact
             </form>
           </li>
           <li><p>Quelle salle a-t-elle réservée, et quand&nbsp;?</p>
+            <p class="utiles">Tables utiles&nbsp;: <code>reservation</code>, <code>personne</code>, <code>salle</code></p>
             <form class="repondre" id="q14" novalidate>
               <div class="requete">
                 <label for="q14-sql">Ta requête SQL</label>
@@ -652,6 +681,7 @@ docker exec <b class="conteneur">mysql</b> mysql -uroot -proot --default-charact
         <details class="acte-cache"><summary>À ouvrir après la question 14</summary>
         <ol class="liste-questions" start="15" style="counter-reset: question 14">
           <li><p>Qui parle des notes du test avant qu'elles soient enregistrées&nbsp;?</p>
+            <p class="utiles">Tables utiles&nbsp;: <code>devoir</code>, <code>note</code>, <code>personne</code></p>
             <details class="indice"><summary>Indice</summary><p><code>WHERE</code> peut comparer deux colonnes, et <code>LIKE '%mot%'</code> cherche un mot dans un texte.</p></details>
             <form class="repondre" id="q15" novalidate>
               <div class="requete">
@@ -665,6 +695,7 @@ docker exec <b class="conteneur">mysql</b> mysql -uroot -proot --default-charact
             </form>
           </li>
           <li><p>Qui paie une boisson pour quelqu'un d'autre&nbsp;? Repense au détail de la question 3.</p>
+            <p class="utiles">Tables utiles&nbsp;: <code>achat</code>, <code>personne</code></p>
             <details class="indice"><summary>Indice</summary><p>Il faut joindre <code>personne</code> deux fois, une fois pour la personne qui paie et une fois pour celle qui boit.</p></details>
             <form class="repondre" id="q16" novalidate>
               <div class="requete">
@@ -678,6 +709,7 @@ docker exec <b class="conteneur">mysql</b> mysql -uroot -proot --default-charact
             </form>
           </li>
           <li><p>Les soirs où la sauvegarde est restaurée, combien de fois chaque personne a-t-elle badgé pour sortir de l'école&nbsp;? Un nom manque&nbsp;: lequel&nbsp;?</p>
+            <p class="utiles">Tables utiles&nbsp;: <code>badge</code>, <code>personne</code>, <code>salle</code>, <code>journal_serveur</code></p>
             <details class="indice"><summary>Indice</summary><p>Joins <code>badge</code> et <code>journal_serveur</code> sur le même mardi. Quelqu'un qui est déjà parti ne peut pas lancer la restauration.</p></details>
             <form class="repondre" id="q17" novalidate>
               <div class="requete">
@@ -690,6 +722,7 @@ docker exec <b class="conteneur">mysql</b> mysql -uroot -proot --default-charact
             </form>
           </li>
           <li><p>Quels morceaux de code ont été ajoutés à la page, dans l'ordre, et par qui&nbsp;? Mets-les bout à bout&nbsp;: que fait cette ligne&nbsp;? Et pourquoi la page n'est-elle réparée que le mardi 36&nbsp;?</p>
+            <p class="utiles">Tables utiles&nbsp;: <code>version</code>, <code>pret</code>, <code>personne</code>, <code>erreur</code></p>
             <details class="indice"><summary>Indice</summary><p>Aucune colonne ne donne le nom. Pars de l'endroit où la page est enregistrée, comme aux questions 10 et 11. Pour le retard, lis les erreurs à partir du mardi 30.</p></details>
             <form class="repondre" id="q18" novalidate>
               <div class="requete">
