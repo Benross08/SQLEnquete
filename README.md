@@ -8,6 +8,7 @@
 | `enquete.md` | L'énoncé à donner aux joueurs, en 18 étapes |
 | `corrige.sql` | Les réponses, pour nous |
 | `index.html` | Le site des joueurs : histoire, installation et 18 questions. La fin y est chiffrée |
+| `version-groupe.7z` | Une archive protégée par mot de passe, pour notre groupe |
 
 ## Installer la base
 
