@@ -105,7 +105,7 @@ Tables utiles : `badge`, `personne`, `salle`
 
 Tables utiles : `journal_serveur`, `compte`, `poste`, `salle`
 
-**9.** Qui passe dans cette salle pendant la journée, et combien de fois ? Combien de suspects reste-t-il ?
+**9.** Qui passe dans cette salle pendant la journée, et combien de fois ? Combien de suspects reste-t-il, sans compter la personne innocentée à l'étape 7 ?
 
 Tables utiles : `journee`, `personne`, `salle`
 
