@@ -136,6 +136,8 @@ section { border-top: 1px solid var(--trait); padding-block: clamp(48px, 7vw, 88
 /* Histoire */
 .histoire { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 80px); }
 .question { font: 400 clamp(30px, 3.6vw, 40px)/1.08 var(--titre); color: var(--ambre); text-shadow: 0 0 16px rgb(255 176 0 / .35); margin-top: 1em; }
+.histoire h3 { margin-bottom: 8px; }
+.histoire p { margin-bottom: 1.6em; }
 .actes { list-style: none; margin: 24px 0 0; padding: 0; }
 .actes li { padding-block: 14px; border-top: 1px dashed var(--trait); }
 .actes div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; column-gap: 16px; }
@@ -234,14 +236,19 @@ footer p { margin: 0; }
     <div class="cadre histoire">
       <div>
         <h2>L'histoire</h2>
-        <p>Mercredi matin, à l'ETML. Tout le monde croit qu'hier, c'était mardi. Un mardi banal&nbsp;: du café, un patch, un cours sur les VLAN.</p>
-        <p>Mais en ouvrant la base de données de l'école, tu découvres que ce mardi y est enregistré <strong>36&nbsp;fois</strong>. L'école l'a revécu en boucle pendant l'équivalent d'une année scolaire.</p>
-        <p>D'un mardi à l'autre, presque rien ne change. Un café pris plus tard, une autre salle, un prof qui reste plus longtemps. Aucun mardi ne donne la réponse à lui seul&nbsp;: il faut les croiser.</p>
-        <p class="question">Qui a provoqué la boucle, pourquoi, et comment s'est-elle arrêtée&nbsp;?</p>
+        <h3>Qui es-tu&nbsp;?</h3>
+        <p>Tu es apprenti informaticien à l'ETML. Nous sommes mercredi matin.</p>
+        <h3>Que s'est-il passé&nbsp;?</h3>
+        <p>Toute l'école a revécu la journée d'hier, mardi, <strong>36&nbsp;fois de suite</strong>. Chaque soir, au lieu de passer à mercredi, le même mardi recommençait. Ce matin, mercredi est enfin arrivé et personne ne se souvient de rien. Une seule personne sait tout, car c'est elle qui a provoqué la boucle.</p>
+        <h3>Qu'as-tu pour enquêter&nbsp;?</h3>
+        <p>La base de données de l'école, <code>jour_sans_fin</code>. Elle a gardé la trace des 36&nbsp;mardis&nbsp;: les cours, les cafés achetés, les passages de badge, les pannes, les salles réservées et le matériel emprunté.</p>
+        <h3>Comment trouver&nbsp;?</h3>
+        <p>Le mardi&nbsp;1 est la journée normale. Les autres mardis lui ressemblent, mais parfois un détail change&nbsp;: quelqu'un arrive plus tard ou va dans une autre salle. Ces différences sont tes indices. Certaines sont de fausses pistes.</p>
       </div>
       <div>
-        <h2>L'enquête</h2>
-        <p>18&nbsp;questions en quatre actes. Tu cherches dans la base sans jamais la modifier&nbsp;: <code>SELECT</code>, <code>WHERE</code>, <code>JOIN</code>, <code>ORDER BY</code>, <code>COUNT</code> et <code>GROUP BY</code> suffisent.</p>
+        <h2>Ta mission</h2>
+        <p>Réponds aux 18&nbsp;questions avec des requêtes SQL, sans jamais modifier la base. À la fin, tu dois pouvoir dire <strong>qui</strong> a provoqué la boucle, <strong>pourquoi</strong>, et <strong>comment</strong> elle s'est arrêtée.</p>
+        <p><code>SELECT</code>, <code>WHERE</code>, <code>JOIN</code>, <code>ORDER BY</code>, <code>COUNT</code> et <code>GROUP BY</code> suffisent.</p>
         <ol class="actes">
           <li><h3>Des gens bizarres</h3><div><small>Acte 1, 5 questions</small><span class="blocs" aria-hidden="true">█████</span></div></li>
           <li><h3>Le coupable idéal</h3><div><small>Acte 2, 4 questions</small><span class="blocs" aria-hidden="true">████</span></div></li>
